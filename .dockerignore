@@ -1,0 +1,20 @@
+# Secrets and local configuration
+**/config/passwords.yaml
+**/config/firebase_service_account_key.json
+**/.env*
+**/.scloud/
+
+# Local runtime artifacts and caches
+**/.serverpod/
+**/.appstudio/
+**/.dart_tool/
+**/build/
+**/.git/
+**/.idea/
+**/.vscode/
+**/.agents/
+**/.claude/
+**/.gemini/
+**/.cursor/
+**/.codex/
+**/web/app/

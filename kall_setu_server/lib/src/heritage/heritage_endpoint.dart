@@ -185,8 +185,11 @@ class HeritageEndpoint extends Endpoint {
     if (value == null) return null;
     final trimmed = value.trim();
     if (trimmed.isEmpty) return null;
-    // Strip LIKE wildcards from raw user input to avoid surprising scans.
-    final safe = trimmed.replaceAll('%', '').replaceAll('_', '');
+    // Strip LIKE wildcards and escape character from raw user input.
+    final safe = trimmed
+        .replaceAll('\\', '')
+        .replaceAll('%', '')
+        .replaceAll('_', '');
     if (safe.isEmpty) return null;
     return safe.length > _maxFilterLength
         ? safe.substring(0, _maxFilterLength)

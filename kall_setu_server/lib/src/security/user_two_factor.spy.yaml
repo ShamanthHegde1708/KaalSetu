@@ -1,0 +1,16 @@
+class: UserTwoFactor
+table: user_two_factor
+fields:
+  userId: UuidValue
+  encryptedSecret: String?, scope=serverOnly
+  pendingEncryptedSecret: String?, scope=serverOnly
+  recoveryCodeHashes: List<String>?, scope=serverOnly
+  isEnabled: bool, default=false
+  enabledAt: DateTime?
+  failedAttempts: int, default=0
+  lockedUntil: DateTime?
+  lastUsedTimeStep: int?
+indexes:
+  user_two_factor_user_unique_idx:
+    fields: userId
+    unique: true

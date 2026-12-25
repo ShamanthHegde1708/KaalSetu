@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:kall_setu_client/kall_setu_client.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
@@ -28,5 +29,13 @@ Future<void> initializeClient() async {
   client = Client(await serverUrl)
     ..connectivityMonitor = FlutterConnectivityMonitor()
     ..authSessionManager = FlutterAuthSessionManager();
-  unawaited(client.auth.initialize());
+  unawaited(
+    client.auth.initialize().catchError((Object error) {
+      // Avoid crashing startup if cached session restoration fails offline.
+      if (kDebugMode) {
+        debugPrint('Auth session initialization failed: $error');
+      }
+      return false;
+    }),
+  );
 }

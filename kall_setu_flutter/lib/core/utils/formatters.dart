@@ -12,10 +12,22 @@ String formatDistanceMeters(double meters) {
   return '${km.round()} km';
 }
 
-/// Safely opens an external HTTPS source citation URL.
+/// Validates that [rawUrl] is a well-formed HTTPS link with a non-empty host.
+Uri? parseVerifiedSourceUrl(String rawUrl) {
+  final uri = Uri.tryParse(rawUrl.trim());
+  if (uri == null || uri.scheme != 'https' || !uri.hasAuthority) {
+    return null;
+  }
+  if (uri.host.isEmpty) {
+    return null;
+  }
+  return uri;
+}
+
+/// Safely opens an external verified HTTPS source citation URL.
 Future<bool> openVerifiedSourceUrl(String rawUrl) async {
-  final uri = Uri.tryParse(rawUrl);
-  if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
+  final uri = parseVerifiedSourceUrl(rawUrl);
+  if (uri == null) {
     return false;
   }
   return launchUrl(uri, mode: LaunchMode.externalApplication);

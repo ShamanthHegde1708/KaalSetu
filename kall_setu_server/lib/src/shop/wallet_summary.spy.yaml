@@ -1,0 +1,7 @@
+### Server-authoritative point balance and equipped avatar appearance.
+class: WalletSummary
+fields:
+  totalEarnedPoints: int
+  spentPoints: int
+  availablePoints: int
+  appearance: UserAppearance

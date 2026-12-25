@@ -123,6 +123,22 @@ void main() {
         // Verify serialized JSON omits correctAnswer
         expect(challenge.toJson().containsKey('correctAnswer'), isFalse);
 
+        // Non-option answer string is rejected cleanly
+        await expectLater(
+          endpoints.challenge.submitChallengeAnswer(
+            explorerA,
+            challenge.id,
+            'InjectedArbitraryOption',
+          ),
+          throwsA(
+            isA<HeritageAccessException>().having(
+              (e) => e.code,
+              'code',
+              'invalid_answer',
+            ),
+          ),
+        );
+
         // Wrong answer awards 0 points and does NOT reveal the correct answer
         final wrong = await endpoints.challenge.submitChallengeAnswer(
           explorerA,

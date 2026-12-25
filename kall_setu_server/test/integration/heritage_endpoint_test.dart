@@ -76,6 +76,13 @@ void main() {
         query: 'NonExistentLandmarkXYZ',
       );
       expect(empty, isEmpty);
+
+      // Wildcard and escape-only input is stripped safely (returns all sites).
+      final wildcardOnly = await endpoints.heritage.getPublishedPlaces(
+        sessionBuilder,
+        query: '%_\\',
+      );
+      expect(wildcardOnly.length, 9);
     });
 
     test('getPlaceById validates IDs and hides unpublished places', () async {

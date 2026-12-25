@@ -1,0 +1,6 @@
+### Safe shop catalog view combining item metadata with caller ownership.
+class: ShopItemView
+fields:
+  item: CosmeticItem
+  isOwned: bool
+  isEquipped: bool

@@ -140,9 +140,9 @@ class ChallengesScreen extends ConsumerWidget {
       loading: () => const KaalSetuLoadingView(
         message: 'Loading heritage challenges…',
       ),
-      error: (error, _) => KaalSetuErrorView(
+      error: (_, _) => KaalSetuErrorView(
         title: 'Could not load challenges',
-        message: 'Check your Serverpod connection and try again.\n($error)',
+        message: 'Check your connection and try again.',
         onRetry: () {
           ref.invalidate(myAvailableChallengesProvider);
           ref.invalidate(myChallengeCompletionsProvider);

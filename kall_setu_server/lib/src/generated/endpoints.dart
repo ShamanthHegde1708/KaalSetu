@@ -22,6 +22,9 @@ import '../collection/collection_endpoint.dart' as _igyw9xw4;
 import '../discovery/discovery_endpoint.dart' as _i3lausix;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../heritage/heritage_endpoint.dart' as _iob6pl5l;
+import '../leaderboard/leaderboard_endpoint.dart' as _io6aq3ur;
+import '../security/two_factor_endpoint.dart' as _i8f95uvj;
+import '../shop/shop_endpoint.dart' as _ig43k7x5;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -76,6 +79,24 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'heritage',
+          null,
+        ),
+      'leaderboard': _io6aq3ur.LeaderboardEndpoint()
+        ..initialize(
+          server,
+          'leaderboard',
+          null,
+        ),
+      'twoFactor': _i8f95uvj.TwoFactorEndpoint()
+        ..initialize(
+          server,
+          'twoFactor',
+          null,
+        ),
+      'shop': _ig43k7x5.ShopEndpoint()
+        ..initialize(
+          server,
+          'shop',
           null,
         ),
     };
@@ -706,6 +727,198 @@ class Endpoints extends _is.EndpointDispatch {
                   .getPlaceStory(
                     session,
                     params['placeId'],
+                  ),
+        ),
+      },
+    );
+    connectors['leaderboard'] = _is.EndpointConnector(
+      name: 'leaderboard',
+      endpoint: endpoints['leaderboard']!,
+      methodConnectors: {
+        'getTopExplorers': _is.MethodConnector(
+          name: 'getTopExplorers',
+          params: {
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['leaderboard'] as _io6aq3ur.LeaderboardEndpoint)
+                      .getTopExplorers(
+                        session,
+                        limit: params['limit'],
+                      ),
+        ),
+      },
+    );
+    connectors['twoFactor'] = _is.EndpointConnector(
+      name: 'twoFactor',
+      endpoint: endpoints['twoFactor']!,
+      methodConnectors: {
+        'getStatus': _is.MethodConnector(
+          name: 'getStatus',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['twoFactor'] as _i8f95uvj.TwoFactorEndpoint)
+                  .getStatus(session),
+        ),
+        'beginEnrollment': _is.MethodConnector(
+          name: 'beginEnrollment',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['twoFactor'] as _i8f95uvj.TwoFactorEndpoint)
+                  .beginEnrollment(session),
+        ),
+        'confirmEnrollment': _is.MethodConnector(
+          name: 'confirmEnrollment',
+          params: {
+            'code': _is.ParameterDescription(
+              name: 'code',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['twoFactor'] as _i8f95uvj.TwoFactorEndpoint)
+                  .confirmEnrollment(
+                    session,
+                    params['code'],
+                  ),
+        ),
+        'verifyCode': _is.MethodConnector(
+          name: 'verifyCode',
+          params: {
+            'code': _is.ParameterDescription(
+              name: 'code',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['twoFactor'] as _i8f95uvj.TwoFactorEndpoint)
+                  .verifyCode(
+                    session,
+                    params['code'],
+                  ),
+        ),
+        'disable': _is.MethodConnector(
+          name: 'disable',
+          params: {
+            'code': _is.ParameterDescription(
+              name: 'code',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['twoFactor'] as _i8f95uvj.TwoFactorEndpoint)
+                  .disable(
+                    session,
+                    params['code'],
+                  ),
+        ),
+      },
+    );
+    connectors['shop'] = _is.EndpointConnector(
+      name: 'shop',
+      endpoint: endpoints['shop']!,
+      methodConnectors: {
+        'getShopCatalog': _is.MethodConnector(
+          name: 'getShopCatalog',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['shop'] as _ig43k7x5.ShopEndpoint)
+                  .getShopCatalog(session),
+        ),
+        'getWalletAndAppearance': _is.MethodConnector(
+          name: 'getWalletAndAppearance',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['shop'] as _ig43k7x5.ShopEndpoint)
+                  .getWalletAndAppearance(session),
+        ),
+        'purchaseItem': _is.MethodConnector(
+          name: 'purchaseItem',
+          params: {
+            'cosmeticItemId': _is.ParameterDescription(
+              name: 'cosmeticItemId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['shop'] as _ig43k7x5.ShopEndpoint).purchaseItem(
+                    session,
+                    params['cosmeticItemId'],
+                  ),
+        ),
+        'equipItem': _is.MethodConnector(
+          name: 'equipItem',
+          params: {
+            'cosmeticItemId': _is.ParameterDescription(
+              name: 'cosmeticItemId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['shop'] as _ig43k7x5.ShopEndpoint).equipItem(
+                    session,
+                    params['cosmeticItemId'],
+                  ),
+        ),
+        'updateDisplayName': _is.MethodConnector(
+          name: 'updateDisplayName',
+          params: {
+            'displayName': _is.ParameterDescription(
+              name: 'displayName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['shop'] as _ig43k7x5.ShopEndpoint)
+                  .updateDisplayName(
+                    session,
+                    params['displayName'],
                   ),
         ),
       },

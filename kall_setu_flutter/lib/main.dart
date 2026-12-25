@@ -7,6 +7,7 @@ import 'client.dart';
 import 'core/theme/kaal_setu_theme.dart';
 import 'features/home/kaal_setu_shell.dart';
 import 'features/onboarding/onboarding_screen.dart';
+import 'providers/preferences_providers.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,15 +15,19 @@ void main() async {
   runApp(const ProviderScope(child: KaalSetuApp()));
 }
 
-class KaalSetuApp extends StatelessWidget {
+class KaalSetuApp extends ConsumerWidget {
   const KaalSetuApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+
     return MaterialApp(
       title: 'KaalSetu',
       debugShowCheckedModeBanner: false,
-      theme: KaalSetuTheme.buildTheme(),
+      theme: KaalSetuTheme.buildLightTheme(),
+      darkTheme: KaalSetuTheme.buildTheme(),
+      themeMode: themeMode,
       home: const _KaalSetuRoot(),
     );
   }

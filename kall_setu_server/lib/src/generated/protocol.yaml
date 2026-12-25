@@ -34,3 +34,17 @@ heritage:
   - getPlaceById:
   - getNearbyPlaces:
   - getPlaceStory:
+leaderboard:
+  - getTopExplorers:
+twoFactor:
+  - getStatus:
+  - beginEnrollment:
+  - confirmEnrollment:
+  - verifyCode:
+  - disable:
+shop:
+  - getShopCatalog:
+  - getWalletAndAppearance:
+  - purchaseItem:
+  - equipItem:
+  - updateDisplayName:

@@ -1,11 +1,11 @@
 {
-    "name": "kall_setu",
-    "short_name": "kall_setu",
+    "name": "KaalSetu",
+    "short_name": "KaalSetu",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0E1A2B",
+    "theme_color": "#0E1A2B",
+    "description": "KaalSetu — Explore the Past. Unlock the Story.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

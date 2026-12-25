@@ -269,9 +269,9 @@ class CollectionScreen extends ConsumerWidget {
       loading: () => const KaalSetuLoadingView(
         message: 'Opening your cultural artifact vault…',
       ),
-      error: (error, _) => KaalSetuErrorView(
+      error: (_, _) => KaalSetuErrorView(
         title: 'Could not load artifacts',
-        message: 'Check your Serverpod connection and retry.\n($error)',
+        message: 'Check your connection and try again.',
         onRetry: () {
           ref.invalidate(myCollectionProvider);
           ref.invalidate(myProgressProvider);

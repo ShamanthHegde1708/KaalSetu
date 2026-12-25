@@ -127,11 +127,14 @@ class _KaalSetuAuthSheet extends StatelessWidget {
                       Navigator.of(context).pop(true);
                     }
                   },
-                  onError: (error) {
+                  onError: (_) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Sign-in failed: $error'),
+                        const SnackBar(
+                          content: Text(
+                            'Sign-in failed. Please verify your email or code '
+                            'and try again.',
+                          ),
                           backgroundColor: KaalSetuColors.errorCrimson,
                         ),
                       );

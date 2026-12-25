@@ -1,0 +1,6 @@
+### Outcome of verifying, enabling, or disabling two-factor authentication.
+class: TwoFactorVerifyResult
+fields:
+  success: bool
+  message: String
+  recoveryCodes: List<String>?

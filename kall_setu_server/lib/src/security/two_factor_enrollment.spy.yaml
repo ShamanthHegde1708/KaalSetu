@@ -1,0 +1,6 @@
+### One-time TOTP enrollment payload returned only when starting 2FA setup.
+class: TwoFactorEnrollment
+fields:
+  base32Secret: String
+  otpauthUri: String
+  issuer: String

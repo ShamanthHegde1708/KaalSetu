@@ -1,0 +1,13 @@
+class: UserCosmetic
+table: user_cosmetic
+fields:
+  userId: UuidValue
+  cosmeticItemId: int, relation(parent=cosmetic_item, onDelete=Cascade)
+  pricePaid: int
+  purchasedAt: DateTime, default=now
+indexes:
+  user_cosmetic_user_item_unique_idx:
+    fields: userId, cosmeticItemId
+    unique: true
+  user_cosmetic_user_idx:
+    fields: userId

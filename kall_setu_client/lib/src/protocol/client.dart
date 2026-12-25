@@ -34,6 +34,20 @@ import 'package:kall_setu_client/src/protocol/heritage/heritage_place_summary.da
     as _ic7rxfkt;
 import 'package:kall_setu_client/src/protocol/heritage/heritage_story.dart'
     as _irosbb2h;
+import 'package:kall_setu_client/src/protocol/leaderboard/leaderboard_entry.dart'
+    as _ihea3bdm;
+import 'package:kall_setu_client/src/protocol/security/two_factor_enrollment.dart'
+    as _i955yo95;
+import 'package:kall_setu_client/src/protocol/security/two_factor_status.dart'
+    as _ikkyp8f6;
+import 'package:kall_setu_client/src/protocol/security/two_factor_verify_result.dart'
+    as _iqby2ljd;
+import 'package:kall_setu_client/src/protocol/shop/shop_item_view.dart'
+    as _id815f6y;
+import 'package:kall_setu_client/src/protocol/shop/user_appearance.dart'
+    as _ispvq1ra;
+import 'package:kall_setu_client/src/protocol/shop/wallet_summary.dart'
+    as _i9k29as9;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -598,6 +612,143 @@ class EndpointHeritage extends _isc.EndpointRef {
       );
 }
 
+/// Public-safe online leaderboard computed exclusively from server records.
+///
+/// Privacy & fairness:
+/// - Omits emails, UUIDs, coordinates, and timestamps.
+/// - Excludes `dev_demo` discoveries so simulated activity never earns
+///   online leaderboard credit.
+/// {@category Endpoint}
+class EndpointLeaderboard extends _isc.EndpointRef {
+  EndpointLeaderboard(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'leaderboard';
+
+  /// Returns top explorers ranked by server-verified points.
+  _ida.Future<List<_ihea3bdm.LeaderboardEntry>> getTopExplorers({
+    required int limit,
+  }) => caller.callServerEndpoint<List<_ihea3bdm.LeaderboardEntry>>(
+    'leaderboard',
+    'getTopExplorers',
+    {'limit': limit},
+  );
+}
+
+/// Server-verified TOTP two-factor authentication endpoint.
+///
+/// Security:
+/// - TOTP secrets are AES-256-GCM encrypted at rest (`scope=serverOnly`).
+/// - Recovery codes are stored only as salted SHA-256 hashes.
+/// - Repeated invalid attempts lock verification for 5 minutes.
+/// - Replay of already-used TOTP codes is blocked via `lastUsedTimeStep`.
+/// {@category Endpoint}
+class EndpointTwoFactor extends _isc.EndpointRef {
+  EndpointTwoFactor(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'twoFactor';
+
+  /// Returns non-sensitive 2FA status for the signed-in user.
+  _ida.Future<_ikkyp8f6.TwoFactorStatus> getStatus() =>
+      caller.callServerEndpoint<_ikkyp8f6.TwoFactorStatus>(
+        'twoFactor',
+        'getStatus',
+        {},
+      );
+
+  /// Starts TOTP enrollment and returns the one-time setup key & `otpauth://` URI.
+  _ida.Future<_i955yo95.TwoFactorEnrollment> beginEnrollment() =>
+      caller.callServerEndpoint<_i955yo95.TwoFactorEnrollment>(
+        'twoFactor',
+        'beginEnrollment',
+        {},
+      );
+
+  /// Confirms pending enrollment with a valid 6-digit TOTP code and returns
+  /// 8 one-time recovery codes (stored ONLY as salted SHA-256 hashes).
+  _ida.Future<_iqby2ljd.TwoFactorVerifyResult> confirmEnrollment(String code) =>
+      caller.callServerEndpoint<_iqby2ljd.TwoFactorVerifyResult>(
+        'twoFactor',
+        'confirmEnrollment',
+        {'code': code},
+      );
+
+  /// Verifies a 6-digit TOTP code (anti-replay) or consumes a one-time recovery code.
+  _ida.Future<_iqby2ljd.TwoFactorVerifyResult> verifyCode(String code) =>
+      caller.callServerEndpoint<_iqby2ljd.TwoFactorVerifyResult>(
+        'twoFactor',
+        'verifyCode',
+        {'code': code},
+      );
+
+  /// Disables 2FA only after verifying a valid TOTP or recovery code.
+  _ida.Future<_iqby2ljd.TwoFactorVerifyResult> disable(String code) =>
+      caller.callServerEndpoint<_iqby2ljd.TwoFactorVerifyResult>(
+        'twoFactor',
+        'disable',
+        {'code': code},
+      );
+}
+
+/// Server-authoritative cosmetic shop and customizable avatar appearance.
+///
+/// Security: balances are computed strictly from persisted PostgreSQL records.
+/// Demo discoveries (`discoveryMethod == 'dev_demo'`) never grant spendable
+/// online shop points. Purchases lock the caller's `user_appearance` row inside
+/// a transaction to prevent concurrent double-spend races.
+/// {@category Endpoint}
+class EndpointShop extends _isc.EndpointRef {
+  EndpointShop(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'shop';
+
+  /// Returns all active cosmetics annotated with ownership and equip status.
+  _ida.Future<List<_id815f6y.ShopItemView>> getShopCatalog() =>
+      caller.callServerEndpoint<List<_id815f6y.ShopItemView>>(
+        'shop',
+        'getShopCatalog',
+        {},
+      );
+
+  /// Returns server-computed point balance and current avatar appearance.
+  _ida.Future<_i9k29as9.WalletSummary> getWalletAndAppearance() =>
+      caller.callServerEndpoint<_i9k29as9.WalletSummary>(
+        'shop',
+        'getWalletAndAppearance',
+        {},
+      );
+
+  /// Atomically purchases [cosmeticItemId] using verified earned points.
+  ///
+  /// Uses a transaction with `LockMode.forUpdate` on `user_appearance` plus
+  /// a unique `(userId, cosmeticItemId)` index to stop duplicate or concurrent
+  /// overspend attacks.
+  _ida.Future<_i9k29as9.WalletSummary> purchaseItem(int cosmeticItemId) =>
+      caller.callServerEndpoint<_i9k29as9.WalletSummary>(
+        'shop',
+        'purchaseItem',
+        {'cosmeticItemId': cosmeticItemId},
+      );
+
+  /// Equips an owned (or free starter) cosmetic item on the caller's profile.
+  _ida.Future<_ispvq1ra.UserAppearance> equipItem(int cosmeticItemId) =>
+      caller.callServerEndpoint<_ispvq1ra.UserAppearance>(
+        'shop',
+        'equipItem',
+        {'cosmeticItemId': cosmeticItemId},
+      );
+
+  /// Updates the caller's public explorer display name (sanitized & bounded).
+  _ida.Future<_ispvq1ra.UserAppearance> updateDisplayName(String displayName) =>
+      caller.callServerEndpoint<_ispvq1ra.UserAppearance>(
+        'shop',
+        'updateDisplayName',
+        {'displayName': displayName},
+      );
+}
+
 class Modules {
   Modules(Client client) : _client = client;
 
@@ -650,6 +801,12 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointHeritage heritage = EndpointHeritage(this);
 
+  late final EndpointLeaderboard leaderboard = EndpointLeaderboard(this);
+
+  late final EndpointTwoFactor twoFactor = EndpointTwoFactor(this);
+
+  late final EndpointShop shop = EndpointShop(this);
+
   late final Modules modules = Modules(this);
 
   @override
@@ -661,6 +818,9 @@ class Client extends _isc.ServerpodClientShared {
     'discovery': discovery,
     'greeting': greeting,
     'heritage': heritage,
+    'leaderboard': leaderboard,
+    'twoFactor': twoFactor,
+    'shop': shop,
   };
 
   @override

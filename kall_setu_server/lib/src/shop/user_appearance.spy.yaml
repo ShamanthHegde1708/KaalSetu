@@ -1,0 +1,14 @@
+class: UserAppearance
+table: user_appearance
+fields:
+  userId: UuidValue
+  displayName: String
+  avatarKey: String
+  frameKey: String
+  titleKey: String
+  markerKey: String
+  updatedAt: DateTime, default=now
+indexes:
+  user_appearance_user_unique_idx:
+    fields: userId
+    unique: true

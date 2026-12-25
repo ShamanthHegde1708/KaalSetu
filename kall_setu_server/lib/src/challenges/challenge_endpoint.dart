@@ -190,6 +190,16 @@ class ChallengeEndpoint extends Endpoint {
       );
     }
 
+    final isValidOption = challenge.options.any(
+      (opt) => opt.trim().toLowerCase() == cleanAnswer.toLowerCase(),
+    );
+    if (!isValidOption) {
+      throw HeritageAccessException(
+        code: 'invalid_answer',
+        message: 'Submitted answer must match one of the provided options.',
+      );
+    }
+
     final expectedAnswer = challenge.correctAnswer?.trim().toLowerCase();
     if (expectedAnswer == null || expectedAnswer.isEmpty) {
       throw HeritageAccessException(

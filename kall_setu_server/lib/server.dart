@@ -9,6 +9,7 @@ import 'src/challenges/challenge_seed.dart';
 import 'src/collection/artifact_seed.dart';
 import 'src/generated/serverpod.dart';
 import 'src/heritage/heritage_seed.dart';
+import 'src/shop/cosmetic_seed.dart';
 import 'src/web/routes/app_config_route.dart';
 
 /// The starting point of the Serverpod server.
@@ -121,6 +122,10 @@ void run(List<String> args) async {
       final seededChallenges = await seedChallenges(session);
       if (seededChallenges > 0) {
         session.log('Seeded $seededChallenges KaalSetu heritage challenges.');
+      }
+      final seededCosmetics = await seedCosmetics(session);
+      if (seededCosmetics > 0) {
+        session.log('Seeded $seededCosmetics KaalSetu cosmetic items.');
       }
     } finally {
       await session.close();

@@ -1,0 +1,17 @@
+class: CosmeticItem
+table: cosmetic_item
+fields:
+  slug: String
+  name: String
+  description: String
+  type: String
+  costPoints: int
+  rarity: String
+  visualKey: String
+  isActive: bool, default=true
+indexes:
+  cosmetic_item_slug_unique_idx:
+    fields: slug
+    unique: true
+  cosmetic_item_type_idx:
+    fields: type, isActive

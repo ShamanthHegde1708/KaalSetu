@@ -21,6 +21,10 @@ import 'package:kall_setu_server/src/generated/discovery/user_discovery.dart'
     as _iin3agan;
 import 'package:kall_setu_server/src/generated/heritage/heritage_place_summary.dart'
     as _iwmfzadp;
+import 'package:kall_setu_server/src/generated/leaderboard/leaderboard_entry.dart'
+    as _i6lxcibp;
+import 'package:kall_setu_server/src/generated/shop/shop_item_view.dart'
+    as _icfxtopp;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -43,6 +47,16 @@ import 'heritage/heritage_access_exception.dart' as _is18j1ji;
 import 'heritage/heritage_place.dart' as _ix34b1in;
 import 'heritage/heritage_place_summary.dart' as _iy11s12u;
 import 'heritage/heritage_story.dart' as _itxtrv7u;
+import 'leaderboard/leaderboard_entry.dart' as _izbd4ghu;
+import 'security/two_factor_enrollment.dart' as _i9tlnvmt;
+import 'security/two_factor_status.dart' as _i7lmr3cx;
+import 'security/two_factor_verify_result.dart' as _itytn4lk;
+import 'security/user_two_factor.dart' as _iuvmy373;
+import 'shop/cosmetic_item.dart' as _i1yh2m5e;
+import 'shop/shop_item_view.dart' as _ikq63kaf;
+import 'shop/user_appearance.dart' as _i47n0cmy;
+import 'shop/user_cosmetic.dart' as _ihxtlh5c;
+import 'shop/wallet_summary.dart' as _ivo2hhwm;
 export 'challenges/challenge_completion.dart';
 export 'challenges/challenge_submission_result.dart';
 export 'challenges/heritage_challenge.dart';
@@ -59,6 +73,16 @@ export 'heritage/heritage_access_exception.dart';
 export 'heritage/heritage_place.dart';
 export 'heritage/heritage_place_summary.dart';
 export 'heritage/heritage_story.dart';
+export 'leaderboard/leaderboard_entry.dart';
+export 'security/two_factor_enrollment.dart';
+export 'security/two_factor_status.dart';
+export 'security/two_factor_verify_result.dart';
+export 'security/user_two_factor.dart';
+export 'shop/cosmetic_item.dart';
+export 'shop/shop_item_view.dart';
+export 'shop/user_appearance.dart';
+export 'shop/user_cosmetic.dart';
+export 'shop/wallet_summary.dart';
 
 class Protocol extends _is.DatabaseSerializationManager
     implements _is.DatabaseProtocolDeserializationProvider {
@@ -89,6 +113,16 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ix34b1in.HeritagePlace>,
           _is.getType<_iy11s12u.HeritagePlaceSummary>,
           _is.getType<_itxtrv7u.HeritageStory>,
+          _is.getType<_izbd4ghu.LeaderboardEntry>,
+          _is.getType<_i9tlnvmt.TwoFactorEnrollment>,
+          _is.getType<_i7lmr3cx.TwoFactorStatus>,
+          _is.getType<_itytn4lk.TwoFactorVerifyResult>,
+          _is.getType<_iuvmy373.UserTwoFactor>,
+          _is.getType<_i1yh2m5e.CosmeticItem>,
+          _is.getType<_ikq63kaf.ShopItemView>,
+          _is.getType<_i47n0cmy.UserAppearance>,
+          _is.getType<_ihxtlh5c.UserCosmetic>,
+          _is.getType<_ivo2hhwm.WalletSummary>,
           _is.getType<_il69geoa.ChallengeCompletion?>,
           _is.getType<_i1er1a83.ChallengeSubmissionResult?>,
           _is.getType<_idzfhx5l.HeritageChallenge?>,
@@ -105,12 +139,25 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ix34b1in.HeritagePlace?>,
           _is.getType<_iy11s12u.HeritagePlaceSummary?>,
           _is.getType<_itxtrv7u.HeritageStory?>,
+          _is.getType<_izbd4ghu.LeaderboardEntry?>,
+          _is.getType<_i9tlnvmt.TwoFactorEnrollment?>,
+          _is.getType<_i7lmr3cx.TwoFactorStatus?>,
+          _is.getType<_itytn4lk.TwoFactorVerifyResult?>,
+          _is.getType<_iuvmy373.UserTwoFactor?>,
+          _is.getType<_i1yh2m5e.CosmeticItem?>,
+          _is.getType<_ikq63kaf.ShopItemView?>,
+          _is.getType<_i47n0cmy.UserAppearance?>,
+          _is.getType<_ihxtlh5c.UserCosmetic?>,
+          _is.getType<_ivo2hhwm.WalletSummary?>,
           _is.getType<List<String>>,
+          _is.getType<List<String>?>,
           _is.getType<List<_ifj3klas.HeritageChallengePublic>>,
           _is.getType<List<_inz2vmtl.ChallengeCompletion>>,
           _is.getType<List<_iq862z5z.CollectionItem>>,
           _is.getType<List<_iin3agan.UserDiscovery>>,
           _is.getType<List<_iwmfzadp.HeritagePlaceSummary>>,
+          _is.getType<List<_i6lxcibp.LeaderboardEntry>>,
+          _is.getType<List<_icfxtopp.ShopItemView>>,
         ],
         modules: const [
           _iais.Protocol.new,
@@ -134,6 +181,16 @@ class Protocol extends _is.DatabaseSerializationManager
           'HeritagePlace',
           'HeritagePlaceSummary',
           'HeritageStory',
+          'LeaderboardEntry',
+          'TwoFactorEnrollment',
+          'TwoFactorStatus',
+          'TwoFactorVerifyResult',
+          'UserTwoFactor',
+          'CosmeticItem',
+          'ShopItemView',
+          'UserAppearance',
+          'UserCosmetic',
+          'WalletSummary',
         ],
       );
 
@@ -332,6 +389,104 @@ class Protocol extends _is.DatabaseSerializationManager
             _isp.IndexElementDefinition(
               type: _isp.IndexElementDefinitionType.column,
               definition: 'userId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'cosmetic_item',
+      dartName: 'CosmeticItem',
+      schema: 'public',
+      module: 'kall_setu',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'slug',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'description',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'type',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'costPoints',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'rarity',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'visualKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'isActive',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'cosmetic_item_slug_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'slug',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'cosmetic_item_type_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'type',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'isActive',
             ),
           ],
           type: 'btree',
@@ -611,6 +766,81 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'user_appearance',
+      dartName: 'UserAppearance',
+      schema: 'public',
+      module: 'kall_setu',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'userId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'displayName',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'avatarKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'frameKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'titleKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'markerKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'user_appearance_user_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'userId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'user_collection',
       dartName: 'UserCollection',
       schema: 'public',
@@ -691,6 +921,91 @@ class Protocol extends _is.DatabaseSerializationManager
         ),
         _isp.IndexDefinition(
           indexName: 'user_collection_user_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'userId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'user_cosmetic',
+      dartName: 'UserCosmetic',
+      schema: 'public',
+      module: 'kall_setu',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'userId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'cosmeticItemId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'pricePaid',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'purchasedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'user_cosmetic_fk_0',
+          columns: ['cosmeticItemId'],
+          referenceTable: 'cosmetic_item',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'user_cosmetic_user_item_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'userId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'cosmeticItemId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'user_cosmetic_user_idx',
           tableSpace: null,
           elements: [
             _isp.IndexElementDefinition(
@@ -802,6 +1117,94 @@ class Protocol extends _is.DatabaseSerializationManager
       ],
       managed: true,
     ),
+    _isp.TableDefinition(
+      name: 'user_two_factor',
+      dartName: 'UserTwoFactor',
+      schema: 'public',
+      module: 'kall_setu',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'userId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'encryptedSecret',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'pendingEncryptedSecret',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'recoveryCodeHashes',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<String>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'isEnabled',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'enabledAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'failedAttempts',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lockedUntil',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lastUsedTimeStep',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'user_two_factor_user_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'userId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
   ];
 
   static String? getClassNameFromObjectJson(dynamic data) =>
@@ -876,6 +1279,36 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _itxtrv7u.HeritageStory) {
       return _itxtrv7u.HeritageStory.fromJson(data) as T;
     }
+    if (t == _izbd4ghu.LeaderboardEntry) {
+      return _izbd4ghu.LeaderboardEntry.fromJson(data) as T;
+    }
+    if (t == _i9tlnvmt.TwoFactorEnrollment) {
+      return _i9tlnvmt.TwoFactorEnrollment.fromJson(data) as T;
+    }
+    if (t == _i7lmr3cx.TwoFactorStatus) {
+      return _i7lmr3cx.TwoFactorStatus.fromJson(data) as T;
+    }
+    if (t == _itytn4lk.TwoFactorVerifyResult) {
+      return _itytn4lk.TwoFactorVerifyResult.fromJson(data) as T;
+    }
+    if (t == _iuvmy373.UserTwoFactor) {
+      return _iuvmy373.UserTwoFactor.fromJson(data) as T;
+    }
+    if (t == _i1yh2m5e.CosmeticItem) {
+      return _i1yh2m5e.CosmeticItem.fromJson(data) as T;
+    }
+    if (t == _ikq63kaf.ShopItemView) {
+      return _ikq63kaf.ShopItemView.fromJson(data) as T;
+    }
+    if (t == _i47n0cmy.UserAppearance) {
+      return _i47n0cmy.UserAppearance.fromJson(data) as T;
+    }
+    if (t == _ihxtlh5c.UserCosmetic) {
+      return _ihxtlh5c.UserCosmetic.fromJson(data) as T;
+    }
+    if (t == _ivo2hhwm.WalletSummary) {
+      return _ivo2hhwm.WalletSummary.fromJson(data) as T;
+    }
     if (t == _is.getType<_il69geoa.ChallengeCompletion?>()) {
       return (data != null
               ? _il69geoa.ChallengeCompletion.fromJson(data)
@@ -948,8 +1381,55 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data != null ? _itxtrv7u.HeritageStory.fromJson(data) : null)
           as T;
     }
+    if (t == _is.getType<_izbd4ghu.LeaderboardEntry?>()) {
+      return (data != null ? _izbd4ghu.LeaderboardEntry.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_i9tlnvmt.TwoFactorEnrollment?>()) {
+      return (data != null
+              ? _i9tlnvmt.TwoFactorEnrollment.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_i7lmr3cx.TwoFactorStatus?>()) {
+      return (data != null ? _i7lmr3cx.TwoFactorStatus.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_itytn4lk.TwoFactorVerifyResult?>()) {
+      return (data != null
+              ? _itytn4lk.TwoFactorVerifyResult.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_iuvmy373.UserTwoFactor?>()) {
+      return (data != null ? _iuvmy373.UserTwoFactor.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_i1yh2m5e.CosmeticItem?>()) {
+      return (data != null ? _i1yh2m5e.CosmeticItem.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ikq63kaf.ShopItemView?>()) {
+      return (data != null ? _ikq63kaf.ShopItemView.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i47n0cmy.UserAppearance?>()) {
+      return (data != null ? _i47n0cmy.UserAppearance.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ihxtlh5c.UserCosmetic?>()) {
+      return (data != null ? _ihxtlh5c.UserCosmetic.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ivo2hhwm.WalletSummary?>()) {
+      return (data != null ? _ivo2hhwm.WalletSummary.fromJson(data) : null)
+          as T;
+    }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == _is.getType<List<String>?>()) {
+      return (data != null
+              ? (data as List).map((e) => deserialize<String>(e)).toList()
+              : null)
+          as T;
     }
     if (t == List<_ifj3klas.HeritageChallengePublic>) {
       return (data as List)
@@ -978,6 +1458,18 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == List<_iwmfzadp.HeritagePlaceSummary>) {
       return (data as List)
               .map((e) => deserialize<_iwmfzadp.HeritagePlaceSummary>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i6lxcibp.LeaderboardEntry>) {
+      return (data as List)
+              .map((e) => deserialize<_i6lxcibp.LeaderboardEntry>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_icfxtopp.ShopItemView>) {
+      return (data as List)
+              .map((e) => deserialize<_icfxtopp.ShopItemView>(e))
               .toList()
           as T;
     }
@@ -1012,6 +1504,16 @@ class Protocol extends _is.DatabaseSerializationManager
       _ix34b1in.HeritagePlace => 'HeritagePlace',
       _iy11s12u.HeritagePlaceSummary => 'HeritagePlaceSummary',
       _itxtrv7u.HeritageStory => 'HeritageStory',
+      _izbd4ghu.LeaderboardEntry => 'LeaderboardEntry',
+      _i9tlnvmt.TwoFactorEnrollment => 'TwoFactorEnrollment',
+      _i7lmr3cx.TwoFactorStatus => 'TwoFactorStatus',
+      _itytn4lk.TwoFactorVerifyResult => 'TwoFactorVerifyResult',
+      _iuvmy373.UserTwoFactor => 'UserTwoFactor',
+      _i1yh2m5e.CosmeticItem => 'CosmeticItem',
+      _ikq63kaf.ShopItemView => 'ShopItemView',
+      _i47n0cmy.UserAppearance => 'UserAppearance',
+      _ihxtlh5c.UserCosmetic => 'UserCosmetic',
+      _ivo2hhwm.WalletSummary => 'WalletSummary',
       _ => null,
     };
   }
@@ -1058,6 +1560,26 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'HeritagePlaceSummary';
       case _itxtrv7u.HeritageStory():
         return 'HeritageStory';
+      case _izbd4ghu.LeaderboardEntry():
+        return 'LeaderboardEntry';
+      case _i9tlnvmt.TwoFactorEnrollment():
+        return 'TwoFactorEnrollment';
+      case _i7lmr3cx.TwoFactorStatus():
+        return 'TwoFactorStatus';
+      case _itytn4lk.TwoFactorVerifyResult():
+        return 'TwoFactorVerifyResult';
+      case _iuvmy373.UserTwoFactor():
+        return 'UserTwoFactor';
+      case _i1yh2m5e.CosmeticItem():
+        return 'CosmeticItem';
+      case _ikq63kaf.ShopItemView():
+        return 'ShopItemView';
+      case _i47n0cmy.UserAppearance():
+        return 'UserAppearance';
+      case _ihxtlh5c.UserCosmetic():
+        return 'UserCosmetic';
+      case _ivo2hhwm.WalletSummary():
+        return 'WalletSummary';
     }
     className = _iais.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -1132,6 +1654,36 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'HeritageStory') {
       return deserialize<_itxtrv7u.HeritageStory>(data['data']);
     }
+    if (dataClassName == 'LeaderboardEntry') {
+      return deserialize<_izbd4ghu.LeaderboardEntry>(data['data']);
+    }
+    if (dataClassName == 'TwoFactorEnrollment') {
+      return deserialize<_i9tlnvmt.TwoFactorEnrollment>(data['data']);
+    }
+    if (dataClassName == 'TwoFactorStatus') {
+      return deserialize<_i7lmr3cx.TwoFactorStatus>(data['data']);
+    }
+    if (dataClassName == 'TwoFactorVerifyResult') {
+      return deserialize<_itytn4lk.TwoFactorVerifyResult>(data['data']);
+    }
+    if (dataClassName == 'UserTwoFactor') {
+      return deserialize<_iuvmy373.UserTwoFactor>(data['data']);
+    }
+    if (dataClassName == 'CosmeticItem') {
+      return deserialize<_i1yh2m5e.CosmeticItem>(data['data']);
+    }
+    if (dataClassName == 'ShopItemView') {
+      return deserialize<_ikq63kaf.ShopItemView>(data['data']);
+    }
+    if (dataClassName == 'UserAppearance') {
+      return deserialize<_i47n0cmy.UserAppearance>(data['data']);
+    }
+    if (dataClassName == 'UserCosmetic') {
+      return deserialize<_ihxtlh5c.UserCosmetic>(data['data']);
+    }
+    if (dataClassName == 'WalletSummary') {
+      return deserialize<_ivo2hhwm.WalletSummary>(data['data']);
+    }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iais.Protocol().deserializeByClassName({
         ...data,
@@ -1191,6 +1743,14 @@ class Protocol extends _is.DatabaseSerializationManager
         return _itfw7wu4.UserDiscovery.t;
       case _ix34b1in.HeritagePlace:
         return _ix34b1in.HeritagePlace.t;
+      case _iuvmy373.UserTwoFactor:
+        return _iuvmy373.UserTwoFactor.t;
+      case _i1yh2m5e.CosmeticItem:
+        return _i1yh2m5e.CosmeticItem.t;
+      case _i47n0cmy.UserAppearance:
+        return _i47n0cmy.UserAppearance.t;
+      case _ihxtlh5c.UserCosmetic:
+        return _ihxtlh5c.UserCosmetic.t;
     }
     return null;
   }

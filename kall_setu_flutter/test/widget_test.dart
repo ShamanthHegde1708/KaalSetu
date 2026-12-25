@@ -4,18 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kall_setu/core/theme/kaal_setu_theme.dart';
+import 'package:kall_setu/core/utils/formatters.dart';
 import 'package:kall_setu/features/challenges/challenges_screen.dart';
 import 'package:kall_setu/features/collection/artifact_reveal_dialog.dart';
 import 'package:kall_setu/features/collection/collection_screen.dart';
 import 'package:kall_setu/features/explore/explore_screen.dart';
+import 'package:kall_setu/features/leaderboard/leaderboard_screen.dart';
 import 'package:kall_setu/features/onboarding/onboarding_screen.dart';
 import 'package:kall_setu/features/profile/profile_screen.dart';
+import 'package:kall_setu/features/shop/shop_screen.dart';
 import 'package:kall_setu/features/story/story_reader_screen.dart';
 import 'package:kall_setu/providers/auth_providers.dart';
 import 'package:kall_setu/providers/challenge_providers.dart';
 import 'package:kall_setu/providers/collection_providers.dart';
 import 'package:kall_setu/providers/discovery_providers.dart';
 import 'package:kall_setu/providers/heritage_providers.dart';
+import 'package:kall_setu/providers/shop_leaderboard_providers.dart';
+import 'package:kall_setu/widgets/demo_joystick.dart';
 import 'package:kall_setu_client/kall_setu_client.dart';
 
 class _FakeSignedOutAuthNotifier extends AuthStateNotifier {
@@ -404,5 +409,129 @@ void main() {
     expect(find.text('Profile & Progress'), findsOneWidget);
     expect(find.text('310 Total Points'), findsOneWidget);
     expect(find.text('60 pts'), findsOneWidget);
+  });
+
+  test('parseVerifiedSourceUrl accepts only valid HTTPS URLs', () {
+    expect(
+      parseVerifiedSourceUrl('https://whc.unesco.org/en/list/252/')?.host,
+      'whc.unesco.org',
+    );
+    expect(
+      parseVerifiedSourceUrl('http://whc.unesco.org/en/list/252/'),
+      isNull,
+    );
+    expect(parseVerifiedSourceUrl('javascript:alert(1)'), isNull);
+    expect(parseVerifiedSourceUrl('file:///etc/passwd'), isNull);
+    expect(parseVerifiedSourceUrl('https://'), isNull);
+    expect(parseVerifiedSourceUrl('   '), isNull);
+  });
+
+  testWidgets('DemoJoystick labels simulated offline mode clearly', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: KaalSetuTheme.buildTheme(),
+        home: Scaffold(
+          body: DemoJoystick(onMove: (_) {}, onReset: () {}),
+        ),
+      ),
+    );
+    expect(find.text('DEMO ONLY • No Points'), findsOneWidget);
+  });
+
+  testWidgets('LeaderboardScreen displays ranked explorer safely', (
+    tester,
+  ) async {
+    final entries = [
+      LeaderboardEntry(
+        rank: 1,
+        displayName: 'Asha Explorer',
+        totalPoints: 250,
+        discoveredCount: 1,
+        artifactCount: 1,
+        challengeCount: 0,
+        avatarKey: 'surya',
+        frameKey: 'gilded',
+        titleLabel: 'Stone Chronicler',
+        isCurrentUser: true,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          leaderboardProvider.overrideWith((ref) async => entries),
+        ],
+        child: MaterialApp(
+          theme: KaalSetuTheme.buildTheme(),
+          home: const LeaderboardScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Asha Explorer (You)'), findsOneWidget);
+    expect(find.text('250 pts'), findsOneWidget);
+  });
+
+  testWidgets('ShopScreen renders wallet balance and cosmetic tabs', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final wallet = WalletSummary(
+      totalEarnedPoints: 250,
+      spentPoints: 80,
+      availablePoints: 170,
+      appearance: UserAppearance(
+        userId: UuidValue.fromString('44444444-4444-4444-8444-000000000010'),
+        displayName: 'Asha Explorer',
+        avatarKey: 'surya',
+        frameKey: 'brass',
+        titleKey: 'Heritage Explorer',
+        markerKey: 'beacon',
+        updatedAt: DateTime.utc(2026, 12, 25),
+      ),
+    );
+    final items = [
+      ShopItemView(
+        item: CosmeticItem(
+          id: 1,
+          slug: 'avatar-sun-traveler',
+          name: 'Surya Traveler',
+          description: 'Radiant sun-crest avatar.',
+          type: 'avatar',
+          costPoints: 80,
+          rarity: 'rare',
+          visualKey: 'surya',
+          isActive: true,
+        ),
+        isOwned: true,
+        isEquipped: true,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          isSignedInProvider.overrideWith(_FakeSignedInAuthNotifier.new),
+          walletSummaryProvider.overrideWith((ref) async => wallet),
+          shopCatalogProvider.overrideWith((ref) async => items),
+        ],
+        child: MaterialApp(
+          theme: KaalSetuTheme.buildTheme(),
+          home: const ShopScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Avatar Studio'), findsOneWidget);
+    expect(find.text('Surya Traveler'), findsOneWidget);
+    expect(find.text('Available: 170 pts  (Spent: 80)'), findsOneWidget);
   });
 }

@@ -1,0 +1,13 @@
+### Public-safe leaderboard row (omits emails, UUIDs, and exact locations).
+class: LeaderboardEntry
+fields:
+  rank: int
+  displayName: String
+  totalPoints: int
+  discoveredCount: int
+  artifactCount: int
+  challengeCount: int
+  avatarKey: String
+  frameKey: String
+  titleLabel: String?
+  isCurrentUser: bool

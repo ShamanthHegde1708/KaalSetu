@@ -1,8 +1,11 @@
+import 'dart:async';
+
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:kall_setu_client/kall_setu_client.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -13,10 +16,17 @@ import '../../providers/challenge_providers.dart';
 import '../../providers/collection_providers.dart';
 import '../../providers/discovery_providers.dart';
 import '../../providers/heritage_providers.dart';
+import '../../providers/motion_safety_provider.dart';
+import '../../providers/preferences_providers.dart';
+import '../../providers/shop_leaderboard_providers.dart';
+import '../../widgets/avatar_badge.dart';
+import '../../widgets/demo_joystick.dart';
 import '../../widgets/heritage_art_banner.dart';
+import '../../widgets/india_focus_overlay.dart';
 import '../../widgets/landmark_pin.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_sheet.dart';
+import '../leaderboard/leaderboard_screen.dart';
 import 'landmark_detail_sheet.dart';
 
 /// Primary Explore India screen featuring an interactive GPS-optional map,
@@ -28,18 +38,148 @@ class ExploreScreen extends ConsumerStatefulWidget {
   ConsumerState<ExploreScreen> createState() => _ExploreScreenState();
 }
 
-class _ExploreScreenState extends ConsumerState<ExploreScreen> {
+class _ExploreScreenState extends ConsumerState<ExploreScreen>
+    with WidgetsBindingObserver {
   static const LatLng _indiaCenter = LatLng(22.2, 79.0);
   static const double _indiaZoom = 4.9;
 
   final MapController _mapController = MapController();
   final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
+  StreamSubscription<Position>? _positionSub;
+  double _currentZoom = _indiaZoom;
+  late final MotionSafetyNotifier _motionSafety;
+
+  @override
+  void initState() {
+    super.initState();
+    _motionSafety = ref.read(motionSafetyProvider.notifier);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      _stopLiveTrackingStreams();
+    } else if (state == AppLifecycleState.resumed &&
+        ref.read(liveTrackingEnabledProvider)) {
+      unawaited(_startLiveTrackingStreams());
+    }
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _stopLiveTrackingStreams();
+    _searchDebounce?.cancel();
     _searchController.dispose();
     _mapController.dispose();
     super.dispose();
+  }
+
+  void _stopLiveTrackingStreams() {
+    _positionSub?.cancel();
+    _positionSub = null;
+    _motionSafety.stopSensors();
+  }
+
+  Future<void> _startLiveTrackingStreams() async {
+    final lowPower = ref.read(lowPowerModeProvider);
+    ref.read(motionSafetyProvider.notifier).startSensors(lowPower: lowPower);
+
+    final settings = LocationSettings(
+      accuracy: lowPower ? LocationAccuracy.medium : LocationAccuracy.high,
+      distanceFilter: lowPower ? 25 : 8,
+    );
+
+    await _positionSub?.cancel();
+    try {
+      _positionSub = Geolocator.getPositionStream(locationSettings: settings)
+          .listen(
+            (pos) {
+              if (!mounted) return;
+              ref
+                  .read(userLocationProvider.notifier)
+                  .update(
+                    LocationReadResult(
+                      status: LocationReadStatus.success,
+                      latitude: pos.latitude,
+                      longitude: pos.longitude,
+                      accuracyMeters: pos.accuracy,
+                    ),
+                  );
+              ref
+                  .read(motionSafetyProvider.notifier)
+                  .reportGpsSpeed(pos.speed, accuracyMeters: pos.accuracy);
+            },
+            onError: (_) {
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Lost live GPS signal. Core map browsing remains available.',
+                  ),
+                ),
+              );
+            },
+          );
+    } catch (_) {
+      // Gracefully keep browsing usable without GPS stream.
+    }
+  }
+
+  Future<void> _toggleLiveTracking() async {
+    final currentlyOn = ref.read(liveTrackingEnabledProvider);
+    if (currentlyOn) {
+      _stopLiveTrackingStreams();
+      ref.read(motionSafetyProvider.notifier).reset();
+      ref.read(liveTrackingEnabledProvider.notifier).setEnabled(false);
+      return;
+    }
+
+    final initial = await readCurrentDeviceLocation();
+    if (!mounted) return;
+    if (!initial.hasCoordinates) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            initial.errorMessage ?? 'Location access unavailable right now.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    ref.read(demoJoystickModeProvider.notifier).setEnabled(false);
+    ref.read(userLocationProvider.notifier).update(initial);
+    ref.read(liveTrackingEnabledProvider.notifier).setEnabled(true);
+    _mapController.move(LatLng(initial.latitude!, initial.longitude!), 11.5);
+    await _startLiveTrackingStreams();
+  }
+
+  void _toggleDemoJoystick() {
+    final next = !ref.read(demoJoystickModeProvider);
+    ref.read(demoJoystickModeProvider.notifier).setEnabled(next);
+    if (next) {
+      // Keep Demo strictly separated from live GPS tracking.
+      if (ref.read(liveTrackingEnabledProvider)) {
+        _stopLiveTrackingStreams();
+        ref.read(liveTrackingEnabledProvider.notifier).setEnabled(false);
+      }
+      final demoPos = ref.read(demoAvatarPositionProvider);
+      _mapController.move(demoPos, 10.5);
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) {
+        ref.read(heritageFilterProvider.notifier).setQuery(value);
+      }
+    });
   }
 
   void _recenterIndia() {
@@ -149,6 +289,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 
   void _clearFilters() {
+    _searchDebounce?.cancel();
     _searchController.clear();
     ref.read(heritageFilterProvider.notifier).clearAll();
   }
@@ -167,6 +308,19 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final progress = ref.watch(myProgressProvider).asData?.value;
     final discoveryPts = ref.watch(discoveryPointsTotalProvider);
     final int totalPoints = progress?.totalPoints ?? discoveryPts;
+    final lowPower = ref.watch(lowPowerModeProvider);
+    final is3d = ref.watch(is3dModeProvider) && !lowPower;
+    final liveTracking = ref.watch(liveTrackingEnabledProvider);
+    final demoMode = ref.watch(demoJoystickModeProvider);
+    final motionSafety = ref.watch(motionSafetyProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final appearance = ref
+        .watch(walletSummaryProvider)
+        .asData
+        ?.value
+        ?.appearance;
+    final userLoc = ref.watch(userLocationProvider);
+    final demoPos = ref.watch(demoAvatarPositionProvider);
 
     return Scaffold(
       body: Stack(
@@ -179,12 +333,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 color: KaalSetuColors.midnight,
                 child: KaalSetuLoadingView(),
               ),
-              error: (error, _) => ColoredBox(
+              error: (_, _) => ColoredBox(
                 color: KaalSetuColors.midnight,
                 child: KaalSetuErrorView(
                   message:
-                      'Check that the KaalSetu Serverpod server is running '
-                      'and try again.\n($error)',
+                      'Check your connection and that the KaalSetu server is '
+                      'reachable, then try again.',
                   onRetry: () {
                     ref.invalidate(allHeritagePlacesProvider);
                     ref.invalidate(filteredHeritagePlacesProvider);
@@ -206,6 +360,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   selectedId,
                   browsedIds,
                   discoveredIds,
+                  isDark: isDark,
+                  lowPower: lowPower,
+                  is3d: is3d,
+                  liveTracking: liveTracking,
+                  demoMode: demoMode,
+                  userLoc: userLoc,
+                  demoPos: demoPos,
+                  appearance: appearance,
                 );
               },
             ),
@@ -233,10 +395,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       onModeChanged: (mode) => ref
                           .read(exploreViewModeProvider.notifier)
                           .setMode(mode),
-                      onSearchChanged: (value) => ref
-                          .read(heritageFilterProvider.notifier)
-                          .setQuery(value),
+                      onSearchChanged: _onSearchChanged,
                       onClearSearch: () {
+                        _searchDebounce?.cancel();
                         _searchController.clear();
                         ref.read(heritageFilterProvider.notifier).setQuery('');
                       },
@@ -278,6 +439,163 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
           ),
 
+          // Accessible Driving / Fast-Movement Safety Banner
+          if (motionSafety.shouldShowBanner)
+            Positioned(
+              left: 14,
+              right: 14,
+              bottom: demoMode ? 196 : 82,
+              child: SafeArea(
+                top: false,
+                child: Semantics(
+                  liveRegion: true,
+                  label:
+                      'Safety warning: You may be moving too fast to use the '
+                      'app safely. Please do not use your phone while driving.',
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF7A1F1B),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: const Color(0xFFFFD166),
+                        width: 1.6,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          color: Color(0xFFFFD166),
+                          size: 26,
+                        ),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Text(
+                            'You may be moving too fast to use the app safely. '
+                            'Please don’t use your phone while driving.',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.6,
+                              fontWeight: FontWeight.w700,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Dismiss safety warning',
+                          onPressed: () => ref
+                              .read(motionSafetyProvider.notifier)
+                              .dismissWarning(),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+          // Offline Demo Joystick Controls (strictly no online points)
+          if (viewMode == ExploreViewMode.map && demoMode)
+            Positioned(
+              left: 16,
+              bottom: 78,
+              child: SafeArea(
+                top: false,
+                child: DemoJoystick(
+                  onMove: (delta) {
+                    ref
+                        .read(demoAvatarPositionProvider.notifier)
+                        .moveBy(
+                          deltaLat: delta.dy * 0.015,
+                          deltaLng: delta.dx * 0.015,
+                        );
+                    final next = ref.read(demoAvatarPositionProvider);
+                    _mapController.move(next, _currentZoom);
+                  },
+                  onReset: () {
+                    ref.read(demoAvatarPositionProvider.notifier).reset();
+                    _mapController.move(
+                      DemoAvatarPositionNotifier.initialCenter,
+                      10.5,
+                    );
+                  },
+                ),
+              ),
+            ),
+
+          // Reachable Right-Side Quick Controls Rail (Map view only)
+          if (viewMode == ExploreViewMode.map)
+            Positioned(
+              right: 12,
+              bottom: 78,
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _MapRailButton(
+                      tooltip: liveTracking
+                          ? 'Stop live GPS tracking'
+                          : 'Enable live GPS player marker',
+                      icon: liveTracking
+                          ? Icons.gps_fixed_rounded
+                          : Icons.gps_not_fixed_rounded,
+                      active: liveTracking,
+                      onTap: _toggleLiveTracking,
+                    ),
+                    const SizedBox(height: 8),
+                    _MapRailButton(
+                      tooltip: demoMode
+                          ? 'Exit offline demo joystick'
+                          : 'Open offline demo joystick (no online points)',
+                      icon: Icons.sports_esports_rounded,
+                      active: demoMode,
+                      onTap: _toggleDemoJoystick,
+                    ),
+                    const SizedBox(height: 8),
+                    _MapRailButton(
+                      tooltip: lowPower
+                          ? '3D paused in Low-Power Mode'
+                          : is3d
+                          ? 'Switch to 2D Map'
+                          : 'Enable 3D Avatar Mode',
+                      icon: is3d
+                          ? Icons.view_in_ar_rounded
+                          : Icons.layers_rounded,
+                      active: is3d,
+                      onTap: lowPower
+                          ? () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Turn off Low-Power Mode in Profile to enable 3D view.',
+                                  ),
+                                ),
+                              );
+                            }
+                          : () => ref.read(is3dModeProvider.notifier).toggle(),
+                    ),
+                    const SizedBox(height: 8),
+                    _MapRailButton(
+                      tooltip: 'View Explorer Leaderboard',
+                      icon: Icons.leaderboard_rounded,
+                      active: false,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LeaderboardScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
           // Bottom floating legend + quick actions (Map view only)
           if (viewMode == ExploreViewMode.map)
             placesAsync.maybeWhen(
@@ -317,7 +635,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                               const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
-                                  discoveredIds.isNotEmpty
+                                  demoMode
+                                      ? 'DEMO MODE • Simulated movement (no points)'
+                                      : discoveredIds.isNotEmpty
                                       ? '${discoveredIds.length}/${places.length} discovered • $totalPoints pts'
                                       : '${places.length} sites • Browsing without GPS',
                                   overflow: TextOverflow.ellipsis,
@@ -362,67 +682,168 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     HeritageFilter filter,
     int? selectedId,
     Set<int> browsedIds,
-    Set<int> discoveredIds,
-  ) {
-    return Stack(
+    Set<int> discoveredIds, {
+    required bool isDark,
+    required bool lowPower,
+    required bool is3d,
+    required bool liveTracking,
+    required bool demoMode,
+    required LocationReadResult? userLoc,
+    required LatLng demoPos,
+    required UserAppearance? appearance,
+  }) {
+    final mapWidget = FlutterMap(
+      mapController: _mapController,
+      options: MapOptions(
+        initialCenter: _indiaCenter,
+        initialZoom: _indiaZoom,
+        minZoom: 3.8,
+        maxZoom: 18,
+        backgroundColor: isDark
+            ? const Color(0xFF132236)
+            : const Color(0xFFE7DBC5),
+        onPositionChanged: (camera, _) {
+          if ((camera.zoom - _currentZoom).abs() > 0.25) {
+            setState(() => _currentZoom = camera.zoom);
+          }
+        },
+        onTap: (_, _) =>
+            ref.read(selectedPlaceIdProvider.notifier).select(null),
+      ),
       children: [
-        FlutterMap(
-          mapController: _mapController,
-          options: MapOptions(
-            initialCenter: _indiaCenter,
-            initialZoom: _indiaZoom,
-            minZoom: 3.8,
-            maxZoom: 18,
-            backgroundColor: const Color(0xFF132236),
-            onTap: (_, _) =>
-                ref.read(selectedPlaceIdProvider.notifier).select(null),
-          ),
-          children: [
-            TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'dev.kaalsetu.app',
-              // Warm midnight-tinted parchment styling via color matrix
-              tileBuilder: (context, tileWidget, tile) {
-                return ColorFiltered(
-                  colorFilter: const ColorFilter.matrix([
-                    0.82, 0.08, 0.0, 0, 8, // Red warmth
-                    0.04, 0.78, 0.04, 0, 2, // Green muted
-                    0.0, 0.04, 0.70, 0, 12, // Blue subtle midnight
-                    0, 0, 0, 1, 0,
-                  ]),
-                  child: tileWidget,
-                );
-              },
-              errorTileCallback: (_, _, _) {
-                // Gracefully keep warm background; users can always switch to List.
-              },
-            ),
-            MarkerLayer(
-              markers: places.map((place) {
-                final isSelected = selectedId == place.id;
-                final state = _resolveState(
-                  place.id,
-                  discoveredIds,
-                  browsedIds,
-                );
+        TileLayer(
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: 'space.serverpod.kall_setu',
+          // Disable color matrix tinting in Low-Power Mode to reduce GPU cost.
+          tileBuilder: lowPower
+              ? null
+              : (context, tileWidget, tile) {
+                  return ColorFiltered(
+                    colorFilter: isDark
+                        ? const ColorFilter.matrix([
+                            0.82,
+                            0.08,
+                            0.0,
+                            0,
+                            8,
+                            0.04,
+                            0.78,
+                            0.04,
+                            0,
+                            2,
+                            0.0,
+                            0.04,
+                            0.70,
+                            0,
+                            12,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                          ])
+                        : const ColorFilter.matrix([
+                            1.02,
+                            0.02,
+                            0.0,
+                            0,
+                            6,
+                            0.0,
+                            0.98,
+                            0.0,
+                            0,
+                            2,
+                            0.0,
+                            0.0,
+                            0.88,
+                            0,
+                            -4,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                          ]),
+                    child: tileWidget,
+                  );
+                },
+          errorTileCallback: (_, _, _) {
+            // Gracefully keep styled background; users can switch to List.
+          },
+        ),
+        MarkerLayer(
+          markers: [
+            ...places.map((place) {
+              final isSelected = selectedId == place.id;
+              final showExpanded = isSelected || _currentZoom >= 6.4;
+              final state = _resolveState(
+                place.id,
+                discoveredIds,
+                browsedIds,
+              );
 
-                return Marker(
-                  point: LatLng(place.latitude, place.longitude),
-                  width: isSelected ? 140 : 54,
-                  height: isSelected ? 82 : 52,
-                  alignment: Alignment.center,
-                  child: LandmarkPin(
-                    title: place.title,
-                    category: place.category,
-                    state: state,
-                    isSelected: isSelected,
-                    onTap: () => _openLandmark(place, moveMap: true),
-                  ),
-                );
-              }).toList(),
-            ),
+              return Marker(
+                point: LatLng(place.latitude, place.longitude),
+                width: showExpanded ? 140 : 54,
+                height: showExpanded ? 82 : 52,
+                alignment: Alignment.center,
+                child: LandmarkPin(
+                  title: place.title,
+                  category: place.category,
+                  state: state,
+                  isSelected: showExpanded,
+                  onTap: () => _openLandmark(place, moveMap: true),
+                ),
+              );
+            }),
+            if (demoMode)
+              Marker(
+                point: demoPos,
+                width: 72,
+                height: 76,
+                alignment: Alignment.center,
+                child: LivePlayerMarker(
+                  avatarKey: appearance?.avatarKey ?? 'compass',
+                  frameKey: appearance?.frameKey ?? 'brass',
+                  markerKey: appearance?.markerKey ?? 'beacon',
+                  isDemo: true,
+                  is3d: is3d,
+                  lowPower: lowPower,
+                ),
+              )
+            else if (liveTracking && userLoc != null && userLoc.hasCoordinates)
+              Marker(
+                point: LatLng(userLoc.latitude!, userLoc.longitude!),
+                width: 72,
+                height: 76,
+                alignment: Alignment.center,
+                child: LivePlayerMarker(
+                  avatarKey: appearance?.avatarKey ?? 'compass',
+                  frameKey: appearance?.frameKey ?? 'brass',
+                  markerKey: appearance?.markerKey ?? 'beacon',
+                  isDemo: false,
+                  is3d: is3d,
+                  lowPower: lowPower,
+                ),
+              ),
           ],
         ),
+      ],
+    );
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Transform(
+          alignment: Alignment.center,
+          transform: is3d
+              ? (Matrix4.identity()
+                  ..setEntry(3, 2, 0.0011)
+                  ..rotateX(-0.48))
+              : Matrix4.identity(),
+          child: mapWidget,
+        ),
+        IndiaFocusOverlay(isDark: isDark, enabled: !lowPower),
         Positioned(
           left: 14,
           bottom: 66,
@@ -1011,6 +1432,56 @@ class _LandmarkListCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MapRailButton extends StatelessWidget {
+  final String tooltip;
+  final IconData icon;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _MapRailButton({
+    required this.tooltip,
+    required this.icon,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: active
+            ? KaalSetuColors.gold
+            : KaalSetuColors.midnight.withValues(alpha: 0.92),
+        shape: CircleBorder(
+          side: BorderSide(
+            color: active
+                ? KaalSetuColors.goldLight
+                : KaalSetuColors.gold.withValues(alpha: 0.45),
+            width: 1.4,
+          ),
+        ),
+        elevation: 4,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 46,
+            height: 46,
+            child: Icon(
+              icon,
+              size: 21,
+              color: active
+                  ? KaalSetuColors.midnight
+                  : KaalSetuColors.goldLight,
+            ),
+          ),
         ),
       ),
     );

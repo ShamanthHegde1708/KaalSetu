@@ -9,9 +9,14 @@ import '../../providers/challenge_providers.dart';
 import '../../providers/collection_providers.dart';
 import '../../providers/discovery_providers.dart';
 import '../../providers/heritage_providers.dart';
+import '../../providers/preferences_providers.dart';
+import '../../providers/shop_leaderboard_providers.dart';
+import '../../widgets/avatar_badge.dart';
 import '../../widgets/jali_pattern_painter.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_sheet.dart';
+import '../leaderboard/leaderboard_screen.dart';
+import '../security/two_factor_sheet.dart';
 
 /// Explorer Profile & Progress screen displaying points breakdown, rank,
 /// discovery history, and challenge completions from PostgreSQL.
@@ -147,13 +152,18 @@ class ProfileScreen extends ConsumerWidget {
     final challengeTitleById = {
       for (final ch in availableChallenges) ch.id: ch.title,
     };
+    final wallet = ref.watch(walletSummaryProvider).asData?.value;
+    final appearance = wallet?.appearance;
+    final themeMode = ref.watch(themeModeProvider);
+    final lowPower = ref.watch(lowPowerModeProvider);
+    final twoFactor = ref.watch(twoFactorStatusProvider).asData?.value;
 
     return progressAsync.when(
       loading: () =>
           const KaalSetuLoadingView(message: 'Loading explorer profile…'),
-      error: (error, _) => KaalSetuErrorView(
+      error: (_, _) => KaalSetuErrorView(
         title: 'Could not load profile',
-        message: 'Check your Serverpod connection and retry.\n($error)',
+        message: 'Check your connection and try again.',
         onRetry: () {
           ref.invalidate(myProgressProvider);
           ref.invalidate(myDiscoveriesProvider);
@@ -238,28 +248,27 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 child: Column(
                   children: [
-                    Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: KaalSetuColors.gold.withValues(alpha: 0.16),
-                        border: Border.all(
-                          color: KaalSetuColors.gold,
-                          width: 2.0,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.temple_hindu_rounded,
-                        color: KaalSetuColors.goldLight,
-                        size: 32,
-                      ),
+                    AvatarBadge(
+                      avatarKey: appearance?.avatarKey ?? 'compass',
+                      frameKey: appearance?.frameKey ?? 'brass',
+                      size: 70,
+                      showGlow: !lowPower,
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      progress.explorerRank,
+                      appearance?.displayName ?? progress.explorerRank,
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(color: KaalSetuColors.parchment),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${appearance?.titleKey ?? progress.explorerRank} • '
+                      '${progress.explorerRank}',
+                      style: const TextStyle(
+                        color: KaalSetuColors.inkLightMuted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -305,6 +314,83 @@ class ProfileScreen extends ConsumerWidget {
                           sub: '${progress.challengePoints} pts',
                         ),
                       ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              // Controls, Leaderboard & Security
+              Material(
+                color: Theme.of(context).colorScheme.surface,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  side: BorderSide(
+                    color: KaalSetuColors.gold.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(
+                        Icons.leaderboard_rounded,
+                        color: KaalSetuColors.gold,
+                      ),
+                      title: const Text('Explorer Leaderboard'),
+                      subtitle: const Text(
+                        'Verified online rankings (demo excluded)',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LeaderboardScreen(),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(
+                        Icons.security_rounded,
+                        color: KaalSetuColors.discoveredEmerald,
+                      ),
+                      title: const Text('Two-Factor Security (TOTP)'),
+                      subtitle: Text(
+                        (twoFactor?.isEnabled ?? false)
+                            ? 'Enabled • ${twoFactor?.remainingRecoveryCodes ?? 0} recovery codes left'
+                            : 'Protect your account with an authenticator app',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => showTwoFactorSheet(context),
+                    ),
+                    const Divider(height: 1),
+                    SwitchListTile(
+                      secondary: Icon(
+                        themeMode == ThemeMode.dark
+                            ? Icons.dark_mode_rounded
+                            : Icons.light_mode_rounded,
+                        color: KaalSetuColors.gold,
+                      ),
+                      title: const Text('Dark Mode'),
+                      subtitle: const Text(
+                        'Switch between midnight & sunlit parchment themes',
+                      ),
+                      value: themeMode == ThemeMode.dark,
+                      onChanged: (_) =>
+                          ref.read(themeModeProvider.notifier).toggle(),
+                    ),
+                    const Divider(height: 1),
+                    SwitchListTile(
+                      secondary: const Icon(
+                        Icons.battery_saver_rounded,
+                        color: KaalSetuColors.sandstone,
+                      ),
+                      title: const Text('Low-Power Mode'),
+                      subtitle: const Text(
+                        'Disables 3D tilt, map tints & reduces sensor sampling',
+                      ),
+                      value: lowPower,
+                      onChanged: (v) =>
+                          ref.read(lowPowerModeProvider.notifier).setEnabled(v),
                     ),
                   ],
                 ),

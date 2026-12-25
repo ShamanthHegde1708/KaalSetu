@@ -1,0 +1,8 @@
+### Safe 2FA status DTO (never exposes secrets or recovery hashes).
+class: TwoFactorStatus
+fields:
+  isEnabled: bool
+  enabledAt: DateTime?
+  remainingRecoveryCodes: int
+  isLocked: bool
+  lockedUntil: DateTime?
