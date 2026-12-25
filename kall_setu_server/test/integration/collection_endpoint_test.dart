@@ -39,9 +39,13 @@ void main() {
       final inserted = await seedArtifacts(session);
       final after = await Artifact.db.count(session);
 
-      expect(before, 9);
+      expect(before, 15);
       expect(inserted, 0);
       expect(after, before);
+
+      final all = await Artifact.db.find(session);
+      final rarities = all.map((a) => a.rarity.toLowerCase()).toSet();
+      expect(rarities, containsAll(['common', 'rare', 'epic', 'legendary']));
     });
 
     test('unauthenticated requests are denied', () async {
@@ -112,9 +116,9 @@ void main() {
 
         // Explorer A progress reflects discovery (100) + legendary artifact (150)
         final progressA = await endpoints.collection.getMyProgress(explorerA);
-        expect(progressA.totalPlaces, 9);
+        expect(progressA.totalPlaces, 15);
         expect(progressA.discoveredPlaces, 1);
-        expect(progressA.totalArtifacts, 9);
+        expect(progressA.totalArtifacts, 15);
         expect(progressA.collectedArtifacts, 1);
         expect(
           progressA.discoveryPoints,
@@ -146,7 +150,7 @@ void main() {
         final collectionB = await endpoints.collection.getMyCollection(
           explorerB,
         );
-        expect(collectionB.length, 9);
+        expect(collectionB.length, 15);
         expect(collectionB.every((item) => !item.isCollected), isTrue);
       },
     );

@@ -9,6 +9,9 @@ fields:
   longitude: double
   discoveryRadiusMeters: double
   imageUrl: String?
+  historicalImageUrl: String?
+  historicalImageCaption: String?
+  historicalImageSource: String?
   category: String
   region: String
   era: String?

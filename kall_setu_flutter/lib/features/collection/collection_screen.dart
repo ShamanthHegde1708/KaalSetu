@@ -31,6 +31,8 @@ class CollectionScreen extends ConsumerWidget {
         return 'Epic';
       case ArtifactGalleryFilter.rare:
         return 'Rare';
+      case ArtifactGalleryFilter.common:
+        return 'Common';
     }
   }
 
@@ -74,15 +76,27 @@ class CollectionScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: rarityColor.withValues(alpha: 0.5)),
               ),
-              child: Text(
-                '${artifactRarityLabel(item.artifact.rarity)} • '
-                '+${item.artifact.pointsReward} PTS',
-                style: TextStyle(
-                  color: rarityColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.7,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (
+                    var i = 0;
+                    i < artifactRarityStars(item.artifact.rarity);
+                    i++
+                  )
+                    Icon(Icons.star_rounded, size: 12, color: rarityColor),
+                  const SizedBox(width: 5),
+                  Text(
+                    '${artifactRarityLabel(item.artifact.rarity)} • '
+                    '+${item.artifact.pointsReward} PTS',
+                    style: TextStyle(
+                      color: rarityColor,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 12),
@@ -277,7 +291,7 @@ class CollectionScreen extends ConsumerWidget {
           ref.invalidate(myProgressProvider);
         },
       ),
-      data: (_) {
+      data: (allItems) {
         final progress = progressAsync.asData?.value;
         return RefreshIndicator(
           color: KaalSetuColors.gold,
@@ -311,6 +325,10 @@ class CollectionScreen extends ConsumerWidget {
                       if (progress != null) ...[
                         const SizedBox(height: 16),
                         _ProgressSummaryCard(progress: progress),
+                      ],
+                      if (allItems.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        _RarityBreakdownBar(items: allItems),
                       ],
                       const SizedBox(height: 16),
                       SizedBox(
@@ -611,17 +629,35 @@ class _ArtifactGalleryCard extends StatelessWidget {
               isCollected: item.isCollected,
               size: 72,
             ),
-            const SizedBox(height: 12),
-            Text(
-              artifactRarityLabel(item.artifact.rarity),
-              style: TextStyle(
-                color: item.isCollected
-                    ? artifactRarityColor(item.artifact.rarity)
-                    : KaalSetuColors.inkLightMuted.withValues(alpha: 0.65),
-                fontSize: 9.8,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.0,
-              ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (
+                  var i = 0;
+                  i < artifactRarityStars(item.artifact.rarity);
+                  i++
+                )
+                  Icon(
+                    Icons.star_rounded,
+                    size: 11,
+                    color: item.isCollected
+                        ? artifactRarityColor(item.artifact.rarity)
+                        : KaalSetuColors.inkLightMuted.withValues(alpha: 0.45),
+                  ),
+                const SizedBox(width: 4),
+                Text(
+                  artifactRarityLabel(item.artifact.rarity),
+                  style: TextStyle(
+                    color: item.isCollected
+                        ? artifactRarityColor(item.artifact.rarity)
+                        : KaalSetuColors.inkLightMuted.withValues(alpha: 0.65),
+                    fontSize: 9.8,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 4),
             Text(
@@ -656,6 +692,111 @@ class _ArtifactGalleryCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _RarityBreakdownBar extends StatelessWidget {
+  final List<CollectionItem> items;
+
+  const _RarityBreakdownBar({required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    const tiers = ['common', 'rare', 'epic', 'legendary'];
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: KaalSetuColors.midnightSurface.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: KaalSetuColors.gold.withValues(alpha: 0.24),
+        ),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < tiers.length; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(
+              child: _TierCountTile(
+                rarity: tiers[i],
+                collected: items
+                    .where(
+                      (item) =>
+                          item.isCollected &&
+                          item.artifact.rarity.toLowerCase() == tiers[i],
+                    )
+                    .length,
+                total: items
+                    .where(
+                      (item) => item.artifact.rarity.toLowerCase() == tiers[i],
+                    )
+                    .length,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _TierCountTile extends StatelessWidget {
+  final String rarity;
+  final int collected;
+  final int total;
+
+  const _TierCountTile({
+    required this.rarity,
+    required this.collected,
+    required this.total,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = artifactRarityColor(rarity);
+    final label = rarity[0].toUpperCase() + rarity.substring(1);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '$collected/$total',
+                style: TextStyle(
+                  color: color,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: KaalSetuColors.inkLightMuted,
+              fontSize: 9.8,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

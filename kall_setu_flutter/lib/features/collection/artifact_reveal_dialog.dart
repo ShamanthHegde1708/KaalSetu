@@ -161,15 +161,31 @@ class _ArtifactRevealDialogState extends State<ArtifactRevealDialog>
                               color: rarityColor.withValues(alpha: 0.55),
                             ),
                           ),
-                          child: Text(
-                            '${artifactRarityLabel(widget.artifact.rarity)} • '
-                            '+${widget.artifact.pointsReward} PTS',
-                            style: TextStyle(
-                              color: rarityColor,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.7,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (
+                                var i = 0;
+                                i < artifactRarityStars(widget.artifact.rarity);
+                                i++
+                              )
+                                Icon(
+                                  Icons.star_rounded,
+                                  size: 12,
+                                  color: rarityColor,
+                                ),
+                              const SizedBox(width: 5),
+                              Text(
+                                '${artifactRarityLabel(widget.artifact.rarity)} • '
+                                '+${widget.artifact.pointsReward} PTS',
+                                style: TextStyle(
+                                  color: rarityColor,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.7,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 12),

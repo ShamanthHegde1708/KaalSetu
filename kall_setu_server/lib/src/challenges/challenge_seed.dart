@@ -67,6 +67,17 @@ const List<_ChallengeSeedSpec> _challengeSpecs = [
     pointsReward: 50,
   ),
   _ChallengeSeedSpec(
+    placeSlug: 'red-fort-delhi',
+    slug: 'red-fort-shahjahanabad',
+    title: 'Heart of Shahjahanabad',
+    description: 'Recall the iconic gate of Delhi’s Red Fort.',
+    question:
+        'Which monumental western entrance of the Red Fort is a symbol of India’s Independence Day?',
+    options: ['Lahori Gate', 'Ajmeri Gate', 'Kashmiri Gate', 'Buland Darwaza'],
+    correctAnswer: 'Lahori Gate',
+    pointsReward: 50,
+  ),
+  _ChallengeSeedSpec(
     placeSlug: 'jantar-mantar-jaipur',
     slug: 'jantar-samrat-yantra',
     title: 'Reading the Sun',
@@ -116,6 +127,53 @@ const List<_ChallengeSeedSpec> _challengeSpecs = [
     pointsReward: 70,
   ),
   _ChallengeSeedSpec(
+    placeSlug: 'ajanta-caves-maharashtra',
+    slug: 'ajanta-fresco-river',
+    title: 'Canyon of Murals',
+    description: 'Remember the setting of Ajanta’s painted cave sanctuaries.',
+    question: 'Above which river do the curved cliffs of Ajanta Caves rise?',
+    options: ['Waghora River', 'Kaveri River', 'Yamuna River', 'Mahanadi River'],
+    correctAnswer: 'Waghora River',
+    pointsReward: 60,
+  ),
+  _ChallengeSeedSpec(
+    placeSlug: 'gateway-of-india-mumbai',
+    slug: 'gateway-architect',
+    title: 'Arch by the Sea',
+    description: 'Identify the architectural style and date of the Gateway.',
+    question: 'In which year was the Gateway of India completed in Mumbai?',
+    options: ['1924', '1857', '1947', '1901'],
+    correctAnswer: '1924',
+    pointsReward: 40,
+  ),
+  _ChallengeSeedSpec(
+    placeSlug: 'khajuraho-monuments-mp',
+    slug: 'khajuraho-chandela',
+    title: 'Spire Artisans',
+    description: 'Identify the dynasty that built Khajuraho’s temples.',
+    question:
+        'Which dynasty built Khajuraho’s Nagara-style sandstone temples between 950 and 1050 CE?',
+    options: [
+      'Chandela dynasty',
+      'Chola dynasty',
+      'Pallava dynasty',
+      'Hoysala dynasty',
+    ],
+    correctAnswer: 'Chandela dynasty',
+    pointsReward: 60,
+  ),
+  _ChallengeSeedSpec(
+    placeSlug: 'sanchi-stupa-mp',
+    slug: 'sanchi-ashoka',
+    title: 'Hilltop Sanctuary',
+    description: 'Recall the emperor who first commissioned the Great Stupa.',
+    question:
+        'Which Mauryan ruler first commissioned the Great Stupa at Sanchi in the 3rd century BCE?',
+    options: ['Emperor Ashoka', 'Samudragupta', 'Harshavardhana', 'Akbar'],
+    correctAnswer: 'Emperor Ashoka',
+    pointsReward: 50,
+  ),
+  _ChallengeSeedSpec(
     placeSlug: 'hampi-monuments-karnataka',
     slug: 'hampi-empire',
     title: 'Capital Among Boulders',
@@ -136,13 +194,28 @@ const List<_ChallengeSeedSpec> _challengeSpecs = [
     placeSlug: 'konark-sun-temple-odisha',
     slug: 'konark-chariot-wheels',
     title: 'Chariot of the Sun',
-    description:
-        'Count the carved sundial wheels supporting the temple at Konark.',
+    description: 'Count the carved sundial wheels supporting the temple at Konark.',
     question:
         'How many intricately carved stone wheels support the Sun Temple’s celestial chariot?',
     options: ['24 wheels', '12 wheels', '8 wheels', '36 wheels'],
     correctAnswer: '24 wheels',
     pointsReward: 70,
+  ),
+  _ChallengeSeedSpec(
+    placeSlug: 'victoria-memorial-kolkata',
+    slug: 'victoria-marble',
+    title: 'Stone of Two Monuments',
+    description: 'Notice the connection between Kolkata and Agra.',
+    question:
+        'Which famous white marble used in the Taj Mahal also clads the Victoria Memorial?',
+    options: [
+      'Makrana marble',
+      'Carrara granite',
+      'Deccan basalt',
+      'Kota sandstone',
+    ],
+    correctAnswer: 'Makrana marble',
+    pointsReward: 40,
   ),
   _ChallengeSeedSpec(
     placeSlug: 'brihadisvara-temple-thanjavur',

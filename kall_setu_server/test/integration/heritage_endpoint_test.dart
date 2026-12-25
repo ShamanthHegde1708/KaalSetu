@@ -44,8 +44,13 @@ void main() {
         sessionBuilder,
       );
 
-      expect(places.length, 9);
+      expect(places.length, 15);
       expect(places.every((p) => p.slug != 'draft-unpublished-site'), isTrue);
+      final taj = places.firstWhere((p) => p.slug == 'taj-mahal-agra');
+      expect(taj.imageUrl, isNotNull);
+      expect(taj.historicalImageUrl, isNotNull);
+      expect(taj.historicalImageCaption, isNotNull);
+      expect(taj.historicalImageSource, isNotNull);
       // Confirm public summary DTO does not serialize historicalStory.
       final json = places.first.toJson();
       expect(json.containsKey('historicalStory'), isFalse);
@@ -62,7 +67,7 @@ void main() {
         sessionBuilder,
         category: 'Temple',
       );
-      expect(temples.length, 2);
+      expect(temples.length, 3);
 
       final search = await endpoints.heritage.getPublishedPlaces(
         sessionBuilder,
@@ -82,7 +87,7 @@ void main() {
         sessionBuilder,
         query: '%_\\',
       );
-      expect(wildcardOnly.length, 9);
+      expect(wildcardOnly.length, 15);
     });
 
     test('getPlaceById validates IDs and hides unpublished places', () async {

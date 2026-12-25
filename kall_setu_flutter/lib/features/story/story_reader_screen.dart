@@ -6,7 +6,7 @@ import 'package:kall_setu_client/kall_setu_client.dart';
 
 import '../../core/theme/kaal_setu_theme.dart';
 import '../../core/utils/formatters.dart';
-import '../../widgets/heritage_art_banner.dart';
+import '../../widgets/heritage_photo_viewer.dart';
 import '../../widgets/jali_pattern_painter.dart';
 
 /// Displays an unlocked historical story with animated reveal, discovery
@@ -230,10 +230,16 @@ class _StoryReaderScreenState extends State<StoryReaderScreen>
                             ),
                           ),
                         ],
-                        HeritageArtBanner(
+                        HeritagePhotoViewer(
                           category: widget.story.category,
                           era: widget.story.era,
-                          height: 190,
+                          modernImageUrl: widget.story.imageUrl,
+                          historicalImageUrl: widget.story.historicalImageUrl,
+                          historicalImageCaption:
+                              widget.story.historicalImageCaption,
+                          historicalImageSource:
+                              widget.story.historicalImageSource,
+                          height: 210,
                         ),
                         const SizedBox(height: 18),
                         Wrap(

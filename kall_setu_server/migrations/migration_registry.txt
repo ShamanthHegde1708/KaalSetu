@@ -10,3 +10,4 @@
 20261225003131944-artifact-collection
 20261225005541234-heritage-challenges
 20261225022603727-shop-leaderboard-2fa
+20261225024822127-historical-photos

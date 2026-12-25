@@ -8,6 +8,9 @@ fields:
   region: String
   era: String?
   imageUrl: String?
+  historicalImageUrl: String?
+  historicalImageCaption: String?
+  historicalImageSource: String?
   sourceTitle: String
   sourceUrl: String
   discoveredAt: DateTime?

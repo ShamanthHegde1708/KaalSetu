@@ -22,6 +22,11 @@ class _ArtifactSeedSpec {
   });
 }
 
+/// 15 collectible heritage artifacts across all 4 rarity tiers:
+/// - Common (40–50 pts): 4 artifacts
+/// - Rare (80 pts): 4 artifacts
+/// - Epic (120 pts): 4 artifacts
+/// - Legendary (150–180 pts): 3 artifacts
 const List<_ArtifactSeedSpec> _artifactSpecs = [
   _ArtifactSeedSpec(
     placeSlug: 'taj-mahal-agra',
@@ -57,6 +62,17 @@ const List<_ArtifactSeedSpec> _artifactSpecs = [
     symbolKey: 'garden_arch',
   ),
   _ArtifactSeedSpec(
+    placeSlug: 'red-fort-delhi',
+    slug: 'lahori-gate-standard',
+    name: 'Lahori Gate Standard',
+    description:
+        'Red sandstone crest referencing the monumental ceremonial entrance '
+        'to Shahjahanabad’s imperial fortress.',
+    rarity: 'epic',
+    pointsReward: 120,
+    symbolKey: 'tower_pillar',
+  ),
+  _ArtifactSeedSpec(
     placeSlug: 'jantar-mantar-jaipur',
     slug: 'samrat-sundial-astrolabe',
     name: 'Samrat Sundial Astrolabe',
@@ -90,14 +106,58 @@ const List<_ArtifactSeedSpec> _artifactSpecs = [
     symbolKey: 'monolith_cave',
   ),
   _ArtifactSeedSpec(
+    placeSlug: 'ajanta-caves-maharashtra',
+    slug: 'waghora-fresco-tablet',
+    name: 'Waghora Fresco Tablet',
+    description:
+        'Inspired by the expressive ancient Buddhist mural palettes inside '
+        'the horseshoe-shaped cliff sanctuary above the Waghora River.',
+    rarity: 'rare',
+    pointsReward: 80,
+    symbolKey: 'monolith_cave',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'gateway-of-india-mumbai',
+    slug: 'harbour-arch-token',
+    name: 'Harbour Arch Token',
+    description:
+        'Brass keepsake styled after the basalt waterfront gateway welcoming '
+        'travellers to Mumbai harbour since 1924.',
+    rarity: 'common',
+    pointsReward: 50,
+    symbolKey: 'garden_arch',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'khajuraho-monuments-mp',
+    slug: 'chandela-shikhara-badge',
+    name: 'Chandela Shikhara Badge',
+    description:
+        'Echoes the soaring Nagara sandstone spires and intricate frieze '
+        'reliefs crafted by Chandela artisans in Madhya Pradesh.',
+    rarity: 'epic',
+    pointsReward: 120,
+    symbolKey: 'temple_spire',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'sanchi-stupa-mp',
+    slug: 'sanchi-torana-seal',
+    name: 'Sanchi Torana Seal',
+    description:
+        'Carved sandstone motif inspired by the four storied stone gateways '
+        'encircling the Great Stupa on Sanchi Hill.',
+    rarity: 'common',
+    pointsReward: 50,
+    symbolKey: 'sun_wheel',
+  ),
+  _ArtifactSeedSpec(
     placeSlug: 'hampi-monuments-karnataka',
     slug: 'stone-chariot-wheel-token',
     name: 'Stone Chariot Wheel Token',
     description:
         'A carved stone token referencing the iconic temple chariot and '
         'acoustic pillared halls of the Vijayanagara capital at Hampi.',
-    rarity: 'epic',
-    pointsReward: 120,
+    rarity: 'rare',
+    pointsReward: 80,
     symbolKey: 'chariot_ruin',
   ),
   _ArtifactSeedSpec(
@@ -112,19 +172,30 @@ const List<_ArtifactSeedSpec> _artifactSpecs = [
     symbolKey: 'sun_wheel',
   ),
   _ArtifactSeedSpec(
+    placeSlug: 'victoria-memorial-kolkata',
+    slug: 'marble-cupola-medal',
+    name: 'Marble Cupola Medal',
+    description:
+        'Commemorates the white Makrana marble domes and landscaped Maidan '
+        'gardens of Kolkata’s historic museum hall.',
+    rarity: 'common',
+    pointsReward: 40,
+    symbolKey: 'lotus_dome',
+  ),
+  _ArtifactSeedSpec(
     placeSlug: 'brihadisvara-temple-thanjavur',
     slug: 'chola-vimana-crest',
     name: 'Chola Vimana Crest',
     description:
         'A granite crest inspired by the towering stepped pyramidal vimana '
         'and living temple traditions of Brihadisvara at Thanjavur.',
-    rarity: 'rare',
-    pointsReward: 80,
+    rarity: 'common',
+    pointsReward: 50,
     symbolKey: 'temple_spire',
   ),
 ];
 
-/// Seeds one collectible artifact per published UNESCO heritage landmark.
+/// Seeds one collectible artifact per published Indian heritage landmark.
 ///
 /// Safe to invoke repeatedly; skips existing artifacts matched by `slug`.
 Future<int> seedArtifacts(Session session) async {

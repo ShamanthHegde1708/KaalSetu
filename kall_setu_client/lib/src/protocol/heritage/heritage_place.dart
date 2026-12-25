@@ -24,6 +24,9 @@ abstract class HeritagePlace
     required this.longitude,
     required this.discoveryRadiusMeters,
     this.imageUrl,
+    this.historicalImageUrl,
+    this.historicalImageCaption,
+    this.historicalImageSource,
     required this.category,
     required this.region,
     this.era,
@@ -44,6 +47,9 @@ abstract class HeritagePlace
     required double longitude,
     required double discoveryRadiusMeters,
     String? imageUrl,
+    String? historicalImageUrl,
+    String? historicalImageCaption,
+    String? historicalImageSource,
     required String category,
     required String region,
     String? era,
@@ -65,6 +71,11 @@ abstract class HeritagePlace
       discoveryRadiusMeters: (jsonSerialization['discoveryRadiusMeters'] as num)
           .toDouble(),
       imageUrl: jsonSerialization['imageUrl'] as String?,
+      historicalImageUrl: jsonSerialization['historicalImageUrl'] as String?,
+      historicalImageCaption:
+          jsonSerialization['historicalImageCaption'] as String?,
+      historicalImageSource:
+          jsonSerialization['historicalImageSource'] as String?,
       category: jsonSerialization['category'] as String,
       region: jsonSerialization['region'] as String,
       era: jsonSerialization['era'] as String?,
@@ -100,6 +111,12 @@ abstract class HeritagePlace
 
   String? imageUrl;
 
+  String? historicalImageUrl;
+
+  String? historicalImageCaption;
+
+  String? historicalImageSource;
+
   String category;
 
   String region;
@@ -127,6 +144,9 @@ abstract class HeritagePlace
     double? longitude,
     double? discoveryRadiusMeters,
     String? imageUrl,
+    String? historicalImageUrl,
+    String? historicalImageCaption,
+    String? historicalImageSource,
     String? category,
     String? region,
     String? era,
@@ -148,6 +168,11 @@ abstract class HeritagePlace
       'longitude': longitude,
       'discoveryRadiusMeters': discoveryRadiusMeters,
       if (imageUrl != null) 'imageUrl': imageUrl,
+      if (historicalImageUrl != null) 'historicalImageUrl': historicalImageUrl,
+      if (historicalImageCaption != null)
+        'historicalImageCaption': historicalImageCaption,
+      if (historicalImageSource != null)
+        'historicalImageSource': historicalImageSource,
       'category': category,
       'region': region,
       if (era != null) 'era': era,
@@ -171,6 +196,11 @@ abstract class HeritagePlace
       'longitude': longitude,
       'discoveryRadiusMeters': discoveryRadiusMeters,
       if (imageUrl != null) 'imageUrl': imageUrl,
+      if (historicalImageUrl != null) 'historicalImageUrl': historicalImageUrl,
+      if (historicalImageCaption != null)
+        'historicalImageCaption': historicalImageCaption,
+      if (historicalImageSource != null)
+        'historicalImageSource': historicalImageSource,
       'category': category,
       'region': region,
       if (era != null) 'era': era,
@@ -200,6 +230,9 @@ class _HeritagePlaceImpl extends HeritagePlace {
     required double longitude,
     required double discoveryRadiusMeters,
     String? imageUrl,
+    String? historicalImageUrl,
+    String? historicalImageCaption,
+    String? historicalImageSource,
     required String category,
     required String region,
     String? era,
@@ -217,6 +250,9 @@ class _HeritagePlaceImpl extends HeritagePlace {
          longitude: longitude,
          discoveryRadiusMeters: discoveryRadiusMeters,
          imageUrl: imageUrl,
+         historicalImageUrl: historicalImageUrl,
+         historicalImageCaption: historicalImageCaption,
+         historicalImageSource: historicalImageSource,
          category: category,
          region: region,
          era: era,
@@ -240,6 +276,9 @@ class _HeritagePlaceImpl extends HeritagePlace {
     double? longitude,
     double? discoveryRadiusMeters,
     Object? imageUrl = _Undefined,
+    Object? historicalImageUrl = _Undefined,
+    Object? historicalImageCaption = _Undefined,
+    Object? historicalImageSource = _Undefined,
     String? category,
     String? region,
     Object? era = _Undefined,
@@ -259,6 +298,15 @@ class _HeritagePlaceImpl extends HeritagePlace {
       discoveryRadiusMeters:
           discoveryRadiusMeters ?? this.discoveryRadiusMeters,
       imageUrl: imageUrl is String? ? imageUrl : this.imageUrl,
+      historicalImageUrl: historicalImageUrl is String?
+          ? historicalImageUrl
+          : this.historicalImageUrl,
+      historicalImageCaption: historicalImageCaption is String?
+          ? historicalImageCaption
+          : this.historicalImageCaption,
+      historicalImageSource: historicalImageSource is String?
+          ? historicalImageSource
+          : this.historicalImageSource,
       category: category ?? this.category,
       region: region ?? this.region,
       era: era is String? ? era : this.era,

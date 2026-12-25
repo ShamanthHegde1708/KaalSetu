@@ -5,7 +5,15 @@ import 'auth_providers.dart';
 import 'client_provider.dart';
 
 /// Filter options for the Artifact Gallery screen.
-enum ArtifactGalleryFilter { all, collected, locked, legendary, epic, rare }
+enum ArtifactGalleryFilter {
+  all,
+  collected,
+  locked,
+  legendary,
+  epic,
+  rare,
+  common,
+}
 
 class ArtifactGalleryFilterNotifier extends Notifier<ArtifactGalleryFilter> {
   @override
@@ -60,6 +68,10 @@ final filteredCollectionProvider = Provider<List<CollectionItem>>((ref) {
     case ArtifactGalleryFilter.rare:
       return items
           .where((i) => i.artifact.rarity.toLowerCase() == 'rare')
+          .toList();
+    case ArtifactGalleryFilter.common:
+      return items
+          .where((i) => i.artifact.rarity.toLowerCase() == 'common')
           .toList();
   }
 });

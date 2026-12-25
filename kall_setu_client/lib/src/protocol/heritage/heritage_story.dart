@@ -23,6 +23,9 @@ abstract class HeritageStory
     required this.region,
     this.era,
     this.imageUrl,
+    this.historicalImageUrl,
+    this.historicalImageCaption,
+    this.historicalImageSource,
     required this.sourceTitle,
     required this.sourceUrl,
     this.discoveredAt,
@@ -36,6 +39,9 @@ abstract class HeritageStory
     required String region,
     String? era,
     String? imageUrl,
+    String? historicalImageUrl,
+    String? historicalImageCaption,
+    String? historicalImageSource,
     required String sourceTitle,
     required String sourceUrl,
     DateTime? discoveredAt,
@@ -50,6 +56,11 @@ abstract class HeritageStory
       region: jsonSerialization['region'] as String,
       era: jsonSerialization['era'] as String?,
       imageUrl: jsonSerialization['imageUrl'] as String?,
+      historicalImageUrl: jsonSerialization['historicalImageUrl'] as String?,
+      historicalImageCaption:
+          jsonSerialization['historicalImageCaption'] as String?,
+      historicalImageSource:
+          jsonSerialization['historicalImageSource'] as String?,
       sourceTitle: jsonSerialization['sourceTitle'] as String,
       sourceUrl: jsonSerialization['sourceUrl'] as String,
       discoveredAt: jsonSerialization['discoveredAt'] == null
@@ -74,6 +85,12 @@ abstract class HeritageStory
 
   String? imageUrl;
 
+  String? historicalImageUrl;
+
+  String? historicalImageCaption;
+
+  String? historicalImageSource;
+
   String sourceTitle;
 
   String sourceUrl;
@@ -91,6 +108,9 @@ abstract class HeritageStory
     String? region,
     String? era,
     String? imageUrl,
+    String? historicalImageUrl,
+    String? historicalImageCaption,
+    String? historicalImageSource,
     String? sourceTitle,
     String? sourceUrl,
     DateTime? discoveredAt = const _isc.$UndefinedDateTime(),
@@ -106,6 +126,11 @@ abstract class HeritageStory
       'region': region,
       if (era != null) 'era': era,
       if (imageUrl != null) 'imageUrl': imageUrl,
+      if (historicalImageUrl != null) 'historicalImageUrl': historicalImageUrl,
+      if (historicalImageCaption != null)
+        'historicalImageCaption': historicalImageCaption,
+      if (historicalImageSource != null)
+        'historicalImageSource': historicalImageSource,
       'sourceTitle': sourceTitle,
       'sourceUrl': sourceUrl,
       if (discoveredAt != null) 'discoveredAt': discoveredAt?.toJson(),
@@ -123,6 +148,11 @@ abstract class HeritageStory
       'region': region,
       if (era != null) 'era': era,
       if (imageUrl != null) 'imageUrl': imageUrl,
+      if (historicalImageUrl != null) 'historicalImageUrl': historicalImageUrl,
+      if (historicalImageCaption != null)
+        'historicalImageCaption': historicalImageCaption,
+      if (historicalImageSource != null)
+        'historicalImageSource': historicalImageSource,
       'sourceTitle': sourceTitle,
       'sourceUrl': sourceUrl,
       if (discoveredAt != null) 'discoveredAt': discoveredAt?.toJson(),
@@ -146,6 +176,9 @@ class _HeritageStoryImpl extends HeritageStory {
     required String region,
     String? era,
     String? imageUrl,
+    String? historicalImageUrl,
+    String? historicalImageCaption,
+    String? historicalImageSource,
     required String sourceTitle,
     required String sourceUrl,
     DateTime? discoveredAt,
@@ -157,6 +190,9 @@ class _HeritageStoryImpl extends HeritageStory {
          region: region,
          era: era,
          imageUrl: imageUrl,
+         historicalImageUrl: historicalImageUrl,
+         historicalImageCaption: historicalImageCaption,
+         historicalImageSource: historicalImageSource,
          sourceTitle: sourceTitle,
          sourceUrl: sourceUrl,
          discoveredAt: discoveredAt,
@@ -174,6 +210,9 @@ class _HeritageStoryImpl extends HeritageStory {
     String? region,
     Object? era = _Undefined,
     Object? imageUrl = _Undefined,
+    Object? historicalImageUrl = _Undefined,
+    Object? historicalImageCaption = _Undefined,
+    Object? historicalImageSource = _Undefined,
     String? sourceTitle,
     String? sourceUrl,
     DateTime? discoveredAt = const _isc.$UndefinedDateTime(),
@@ -186,6 +225,15 @@ class _HeritageStoryImpl extends HeritageStory {
       region: region ?? this.region,
       era: era is String? ? era : this.era,
       imageUrl: imageUrl is String? ? imageUrl : this.imageUrl,
+      historicalImageUrl: historicalImageUrl is String?
+          ? historicalImageUrl
+          : this.historicalImageUrl,
+      historicalImageCaption: historicalImageCaption is String?
+          ? historicalImageCaption
+          : this.historicalImageCaption,
+      historicalImageSource: historicalImageSource is String?
+          ? historicalImageSource
+          : this.historicalImageSource,
       sourceTitle: sourceTitle ?? this.sourceTitle,
       sourceUrl: sourceUrl ?? this.sourceUrl,
       discoveredAt: discoveredAt is _isc.UndefinedSentinel

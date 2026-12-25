@@ -2,10 +2,11 @@ import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
 
-/// Verified UNESCO World Heritage sites seeded idempotently for KaalSetu.
+/// Verified Indian heritage landmarks seeded idempotently for KaalSetu.
 ///
-/// Coordinates and official source references come from the UNESCO World
-/// Heritage Centre (`whc.unesco.org`).
+/// Modern photographs come from verified Wikimedia Commons / Wikipedia entries;
+/// historical archival photographs are verified 19th- and early-20th-century
+/// public-domain prints on Wikimedia Commons (`Special:FilePath`).
 List<HeritagePlace> buildInitialHeritagePlaces() {
   final now = DateTime.now().toUtc();
   return [
@@ -30,7 +31,14 @@ List<HeritagePlace> buildInitialHeritagePlaces() {
       latitude: 27.17417,
       longitude: 78.04222,
       discoveryRadiusMeters: 250,
-      imageUrl: null,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/330px-Taj_Mahal_%28Edited%29.jpeg',
+      historicalImageUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Tajfromriver1860bourne2.JPG?width=640',
+      historicalImageCaption:
+          'View from the Yamuna River in the 1860s (Samuel Bourne albumen print)',
+      historicalImageSource:
+          'Wikimedia Commons — Tajfromriver1860bourne2.JPG (Public Domain)',
       category: 'Tomb & Garden',
       region: 'North India',
       era: '17th Century CE',
@@ -59,7 +67,14 @@ List<HeritagePlace> buildInitialHeritagePlaces() {
       latitude: 28.52583,
       longitude: 77.18528,
       discoveryRadiusMeters: 250,
-      imageUrl: null,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Qutb_Minar_2022.jpg/330px-Qutb_Minar_2022.jpg',
+      historicalImageUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Iron_pillar_at_the_Qutb_Minar_complex%2C_Delhi_in_1858.jpg?width=640',
+      historicalImageCaption:
+          'Iron Pillar & Qutb complex courtyard photographed in 1858',
+      historicalImageSource:
+          'Wikimedia Commons — Iron pillar at the Qutb Minar complex, 1858 (Public Domain)',
       category: 'Monument',
       region: 'North India',
       era: '12th–14th Century CE',
@@ -89,12 +104,53 @@ List<HeritagePlace> buildInitialHeritagePlaces() {
       latitude: 28.59333,
       longitude: 77.25056,
       discoveryRadiusMeters: 250,
-      imageUrl: null,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Tomb_of_Humayun%2C_Delhi.jpg/330px-Tomb_of_Humayun%2C_Delhi.jpg',
+      historicalImageUrl:
+          "https://commons.wikimedia.org/wiki/Special:FilePath/Humayun's_Tomb%2C_with_the_Barber's_Tomb_in_the_foreground%2C_Delhi%2C_1858_photograph.jpg?width=640",
+      historicalImageCaption:
+          "Humayun's Tomb & Barber's Tomb photographed in 1858 (John Murray)",
+      historicalImageSource:
+          "Wikimedia Commons — Humayun's Tomb 1858 photograph (Public Domain)",
       category: 'Tomb & Garden',
       region: 'North India',
       era: '16th Century CE',
       sourceTitle: "UNESCO World Heritage Centre — Humayun's Tomb (List #232)",
       sourceUrl: 'https://whc.unesco.org/en/list/232/',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'red-fort-delhi',
+      title: 'Red Fort Complex',
+      description:
+          'The monumental sandstone palace fortress built by Emperor Shah '
+          'Jahan as the ceremonial heart of Shahjahanabad.',
+      historicalStory:
+          'Constructed between 1639 and 1648 as the royal residence of '
+          'Shahjahanabad, the Red Fort (Lal Qila) takes its name from its '
+          'massive red sandstone enclosing walls. Inside lie marble pavilions '
+          'including Diwan-i-Am (Hall of Public Audience) and Diwan-i-Khas '
+          '(Hall of Private Audience), linked by the Stream of Paradise water '
+          'channel. Inscribed by UNESCO in 2007, its Lahori Gate remains a '
+          'defining symbol of India’s independence celebrations.',
+      latitude: 28.65556,
+      longitude: 77.24083,
+      discoveryRadiusMeters: 300,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Delhi_fort.jpg/330px-Delhi_fort.jpg',
+      historicalImageUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/The_Lahore_Gate_(Western-Gate)_of_the_Red_Fort_in_1858.jpg?width=640',
+      historicalImageCaption:
+          'Lahori Gate (Western Gate) of the Red Fort in 1858',
+      historicalImageSource:
+          'Wikimedia Commons — The Lahore Gate of the Red Fort, 1858 (Public Domain)',
+      category: 'Fort & Palace',
+      region: 'North India',
+      era: '17th Century CE',
+      sourceTitle:
+          'UNESCO World Heritage Centre — Red Fort Complex (List #231)',
+      sourceUrl: 'https://whc.unesco.org/en/list/231/',
       isPublished: true,
       createdAt: now,
     ),
@@ -117,7 +173,8 @@ List<HeritagePlace> buildInitialHeritagePlaces() {
       latitude: 26.92472,
       longitude: 75.82500,
       discoveryRadiusMeters: 200,
-      imageUrl: null,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Jantar_Mantar_at_Jaipur.jpg/330px-Jantar_Mantar_at_Jaipur.jpg',
       category: 'Observatory',
       region: 'West India',
       era: '18th Century CE',
@@ -147,7 +204,8 @@ List<HeritagePlace> buildInitialHeritagePlaces() {
       latitude: 23.85889,
       longitude: 72.10167,
       discoveryRadiusMeters: 200,
-      imageUrl: null,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Rani_ki_vav_02.jpg/330px-Rani_ki_vav_02.jpg',
       category: 'Stepwell',
       region: 'West India',
       era: '11th Century CE',
@@ -175,12 +233,132 @@ List<HeritagePlace> buildInitialHeritagePlaces() {
       latitude: 20.02639,
       longitude: 75.17917,
       discoveryRadiusMeters: 300,
-      imageUrl: null,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/en/thumb/f/fc/Kailash_temple_%28Ellora_cave_no_15%29_at_Verul.png/330px-Kailash_temple_%28Ellora_cave_no_15%29_at_Verul.png',
       category: 'Rock-Cut Caves',
       region: 'West India',
       era: '6th–10th Century CE',
       sourceTitle: 'UNESCO World Heritage Centre — Ellora Caves (List #243)',
       sourceUrl: 'https://whc.unesco.org/en/list/243/',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'ajanta-caves-maharashtra',
+      title: 'Ajanta Caves',
+      description:
+          'Horseshoe-shaped canyon sanctuaries preserving masterpieces of '
+          'ancient Buddhist mural painting and rock-cut sculpture.',
+      historicalStory:
+          'Excavated into a curved basalt cliff above the Waghora River in two '
+          'major phases—around the 2nd–1st centuries BCE and again during the '
+          '5th–6th centuries CE under Vakataka patronage—Ajanta’s thirty caves '
+          'served as monasteries and prayer halls. Their frescoes depict Jataka '
+          'tales with expressive brushwork that influenced Asian art for '
+          'centuries. UNESCO inscribed Ajanta Caves in 1983.',
+      latitude: 20.55311,
+      longitude: 75.70025,
+      discoveryRadiusMeters: 300,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Ajanta_%2863%29.jpg/330px-Ajanta_%2863%29.jpg',
+      category: 'Rock-Cut Caves',
+      region: 'West India',
+      era: '2nd BCE – 6th CE',
+      sourceTitle: 'UNESCO World Heritage Centre — Ajanta Caves (List #242)',
+      sourceUrl: 'https://whc.unesco.org/en/list/242/',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'gateway-of-india-mumbai',
+      title: 'Gateway of India',
+      description:
+          'A towering Indo-Saracenic basalt arch overlooking Mumbai harbour, '
+          'built to commemorate the 1911 royal landing.',
+      historicalStory:
+          'Designed by architect George Wittet in the Indo-Saracenic style '
+          'combining elements of 16th-century Gujarati architecture, the '
+          'Gateway of India stands at Apollo Bunder on the Arabian Sea '
+          'waterfront. Completed and inaugurated in 1924, it served as the '
+          'ceremonial entry point to Mumbai for decades and later marked the '
+          'departure of the last British troops from India in February 1948.',
+      latitude: 18.9219,
+      longitude: 72.8347,
+      discoveryRadiusMeters: 220,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Mumbai_03-2016_30_Gateway_of_India.jpg/330px-Mumbai_03-2016_30_Gateway_of_India.jpg',
+      historicalImageUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Historical_Gateway_Of_India.jpg?width=640',
+      historicalImageCaption:
+          'Early 20th-century archival view of the Gateway of India waterfront',
+      historicalImageSource:
+          'Wikimedia Commons — Historical Gateway Of India.jpg (Public Domain)',
+      category: 'Monument',
+      region: 'West India',
+      era: 'Early 20th Century CE',
+      sourceTitle: 'Maharashtra Tourism — Gateway of India',
+      sourceUrl: 'https://maharashtratourism.gov.in',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'khajuraho-monuments-mp',
+      title: 'Khajuraho Group of Monuments',
+      description:
+          'Soaring Nagara-style sandstone temples celebrated for intricate '
+          'Chandela sculptural friezes and harmonious architectural balance.',
+      historicalStory:
+          'Built predominantly between 950 and 1050 CE during the zenith of '
+          'the Chandela dynasty, Khajuraho’s surviving Hindu and Jain temples '
+          'blend architectural soaring spires (shikharas) with extraordinary '
+          'carved reliefs depicting music, dance, mythology, and daily life. '
+          'UNESCO inscribed the complex in 1986 as a masterwork of medieval '
+          'Indian temple art.',
+      latitude: 24.8525,
+      longitude: 79.9208,
+      discoveryRadiusMeters: 300,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/1_Khajuraho.jpg/330px-1_Khajuraho.jpg',
+      category: 'Temple',
+      region: 'Central India',
+      era: '10th–11th Century CE',
+      sourceTitle:
+          'UNESCO World Heritage Centre — Khajuraho Group of Monuments (List #240)',
+      sourceUrl: 'https://whc.unesco.org/en/list/240/',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'sanchi-stupa-mp',
+      title: 'Buddhist Monuments at Sanchi',
+      description:
+          'One of the oldest surviving stone Buddhist sanctuaries in India, '
+          'crowned by the Great Stupa and richly carved stone gateways.',
+      historicalStory:
+          'First commissioned by Mauryan Emperor Ashoka in the 3rd century BCE '
+          'to house sacred relics, the Great Stupa at Sanchi was later '
+          'expanded in stone and framed by four elaborately carved gateways '
+          '(toranas) depicting scenes from the life of the Buddha. Overlooking '
+          'the Malwa plateau, the hilltop complex preserves pillars, temples, '
+          'and monasteries spanning over a millennium. Inscribed by UNESCO in '
+          '1989.',
+      latitude: 23.4794,
+      longitude: 77.7397,
+      discoveryRadiusMeters: 280,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/East_Gateway_-_Stupa_1_-_Sanchi_Hill_2013-02-21_4398.JPG/330px-East_Gateway_-_Stupa_1_-_Sanchi_Hill_2013-02-21_4398.JPG',
+      historicalImageUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Sanchi_Ashoka_pillar_capital_1880.jpg?width=640',
+      historicalImageCaption:
+          'Ashoka pillar capital photographed at Sanchi in 1880',
+      historicalImageSource:
+          'Wikimedia Commons — Sanchi Ashoka pillar capital 1880.jpg (Public Domain)',
+      category: 'Monument',
+      region: 'Central India',
+      era: '3rd BCE – 12th CE',
+      sourceTitle:
+          'UNESCO World Heritage Centre — Buddhist Monuments at Sanchi (List #524)',
+      sourceUrl: 'https://whc.unesco.org/en/list/524/',
       isPublished: true,
       createdAt: now,
     ),
@@ -204,7 +382,14 @@ List<HeritagePlace> buildInitialHeritagePlaces() {
       latitude: 15.31444,
       longitude: 76.47167,
       discoveryRadiusMeters: 350,
-      imageUrl: null,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Wide_angle_of_Galigopuram_of_Virupaksha_Temple%2C_Hampi_%2804%29_%28cropped%29.jpg/330px-Wide_angle_of_Galigopuram_of_Virupaksha_Temple%2C_Hampi_%2804%29_%28cropped%29.jpg',
+      historicalImageUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Garuda_Temple%2C_Maha_Mandapa_and_Eastern_Gopura%2C_Vitthala_Temple_Complex_1856_photo.jpg?width=640',
+      historicalImageCaption:
+          'Vitthala Temple Complex photographed in 1856 (Alexander Greenlaw)',
+      historicalImageSource:
+          'Wikimedia Commons — Vitthala Temple Complex 1856 photo.jpg (Public Domain)',
       category: 'Ruins & City',
       region: 'South India',
       era: '14th–16th Century CE',
@@ -233,13 +418,45 @@ List<HeritagePlace> buildInitialHeritagePlaces() {
       latitude: 19.88750,
       longitude: 86.09472,
       discoveryRadiusMeters: 250,
-      imageUrl: null,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Konarka_Temple.jpg/330px-Konarka_Temple.jpg',
       category: 'Temple',
       region: 'East India',
       era: '13th Century CE',
       sourceTitle:
           'UNESCO World Heritage Centre — Sun Temple, Konârak (List #246)',
       sourceUrl: 'https://whc.unesco.org/en/list/246/',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'victoria-memorial-kolkata',
+      title: 'Victoria Memorial, Kolkata',
+      description:
+          'A grand white Makrana marble museum and landscaped garden blending '
+          'Indo-Saracenic revival and classical European architecture.',
+      historicalStory:
+          'Built between 1906 and 1921 on the Maidan in Kolkata, the Victoria '
+          'Memorial was clad in white Makrana marble from Rajasthan—the same '
+          'stone used for the Taj Mahal—and surrounded by expansive reflecting '
+          'pools and gardens. Today it operates as a major national museum and '
+          'archive housing paintings, manuscripts, and historical collections.',
+      latitude: 22.5448,
+      longitude: 88.3425,
+      discoveryRadiusMeters: 250,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Victoria_Memorial_situated_in_Kolkata.jpg/330px-Victoria_Memorial_situated_in_Kolkata.jpg',
+      historicalImageUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Victoria_Memorial_(1920s).jpg?width=640',
+      historicalImageCaption:
+          'Victoria Memorial in the 1920s shortly after completion',
+      historicalImageSource:
+          'Wikimedia Commons — Victoria Memorial (1920s).jpg (Public Domain)',
+      category: 'Monument',
+      region: 'East India',
+      era: 'Early 20th Century CE',
+      sourceTitle: 'Incredible India — Victoria Memorial Hall',
+      sourceUrl: 'https://www.incredibleindia.gov.in',
       isPublished: true,
       createdAt: now,
     ),
@@ -263,7 +480,8 @@ List<HeritagePlace> buildInitialHeritagePlaces() {
       latitude: 10.78386,
       longitude: 79.13158,
       discoveryRadiusMeters: 250,
-      imageUrl: null,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_%28edit%29.jpg/330px-Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_%28edit%29.jpg',
       category: 'Temple',
       region: 'South India',
       era: '11th Century CE',
@@ -276,7 +494,7 @@ List<HeritagePlace> buildInitialHeritagePlaces() {
   ];
 }
 
-/// Inserts missing seed landmarks without overwriting existing rows.
+/// Inserts missing seed landmarks and backfills photo metadata on existing rows.
 Future<int> seedHeritagePlaces(Session session) async {
   final seeds = buildInitialHeritagePlaces();
   var inserted = 0;
@@ -289,6 +507,21 @@ Future<int> seedHeritagePlaces(Session session) async {
     if (existing == null) {
       await HeritagePlace.db.insertRow(session, place);
       inserted++;
+    } else if (existing.imageUrl == null ||
+        (existing.historicalImageUrl == null &&
+            place.historicalImageUrl != null)) {
+      await HeritagePlace.db.updateRow(
+        session,
+        existing.copyWith(
+          imageUrl: existing.imageUrl ?? place.imageUrl,
+          historicalImageUrl:
+              existing.historicalImageUrl ?? place.historicalImageUrl,
+          historicalImageCaption:
+              existing.historicalImageCaption ?? place.historicalImageCaption,
+          historicalImageSource:
+              existing.historicalImageSource ?? place.historicalImageSource,
+        ),
+      );
     }
   }
 

@@ -21,8 +21,11 @@ import 'package:kall_setu/providers/discovery_providers.dart';
 import 'package:kall_setu/providers/heritage_providers.dart';
 import 'package:kall_setu/providers/shop_leaderboard_providers.dart';
 import 'package:kall_setu/widgets/demo_joystick.dart';
+import 'package:kall_setu/widgets/heritage_photo_viewer.dart';
+import 'package:kall_setu/widgets/overworld_3d_scene.dart';
 import 'package:kall_setu/widgets/standing_3d_marker.dart';
 import 'package:kall_setu_client/kall_setu_client.dart';
+import 'package:latlong2/latlong.dart';
 
 class _FakeSignedOutAuthNotifier extends AuthStateNotifier {
   @override
@@ -279,6 +282,16 @@ void main() {
     expect(find.text('Seeker of Stories'), findsOneWidget);
     expect(find.text('250 PTS'), findsOneWidget);
     expect(find.text('Pietra Dura Lotus Seal'), findsOneWidget);
+    expect(find.text('Common'), findsOneWidget);
+    expect(find.text('Rare'), findsOneWidget);
+    expect(find.text('Epic'), findsOneWidget);
+    expect(find.text('Legendary'), findsNWidgets(2));
+    expect(find.text('1/1'), findsOneWidget);
+
+    // Scroll filter chips horizontally to verify the Common rarity chip is reachable.
+    await tester.drag(find.text('Legendary').last, const Offset(-320, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Common'), findsNWidgets(2));
   });
 
   testWidgets('ArtifactRevealDialog shows rarity, points, and claim action', (
@@ -572,6 +585,86 @@ void main() {
 
       expect(find.text('DEMO'), findsOneWidget);
       expect(find.text('Taj Mahal'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Overworld3dScene projects monuments, nearest chip, and handles taps',
+    (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      HeritagePlaceSummary? tapped;
+      final place = _samplePlace(id: 7, title: 'Taj Mahal');
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: KaalSetuTheme.buildTheme(),
+          home: Scaffold(
+            body: Overworld3dScene(
+              places: [place],
+              discoveredIds: const {},
+              browsedIds: const {},
+              playerPosition: const LatLng(27.1700, 78.0422),
+              isDemo: true,
+              isDark: true,
+              lowPower: true,
+              avatarKey: 'surya',
+              frameKey: 'brass',
+              markerKey: 'beacon',
+              onPlaceTap: (p) => tapped = p,
+              onExit3d: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('DEMO'), findsOneWidget);
+      expect(find.textContaining('Nearest: Taj Mahal'), findsOneWidget);
+      expect(find.text('Taj Mahal'), findsOneWidget);
+
+      await tester.tap(find.text('Taj Mahal'));
+      await tester.pump();
+      expect(tapped?.id, 7);
+    },
+  );
+
+  testWidgets(
+    'HeritagePhotoViewer toggles between Today and Past Era archival caption',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: KaalSetuTheme.buildTheme(),
+          home: const Scaffold(
+            body: Padding(
+              padding: EdgeInsets.all(16),
+              child: HeritagePhotoViewer(
+                category: 'Tomb & Garden',
+                era: '17th Century CE',
+                historicalImageUrl: 'https://example.com/archive.jpg',
+                historicalImageCaption: 'View from the Yamuna River (1860s)',
+                historicalImageSource: 'Wikimedia Commons (Public Domain)',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('TODAY'), findsOneWidget);
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Past Era'), findsOneWidget);
+      expect(find.text('View from the Yamuna River (1860s)'), findsNothing);
+
+      await tester.tap(find.text('Past Era'));
+      await tester.pump();
+
+      expect(find.text('ARCHIVAL PHOTO'), findsOneWidget);
+      expect(find.text('View from the Yamuna River (1860s)'), findsOneWidget);
+      expect(find.text('Wikimedia Commons (Public Domain)'), findsOneWidget);
     },
   );
 }

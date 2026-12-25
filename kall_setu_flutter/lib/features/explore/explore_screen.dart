@@ -24,6 +24,7 @@ import '../../widgets/demo_joystick.dart';
 import '../../widgets/heritage_art_banner.dart';
 import '../../widgets/india_focus_overlay.dart';
 import '../../widgets/landmark_pin.dart';
+import '../../widgets/overworld_3d_scene.dart';
 import '../../widgets/standing_3d_marker.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_sheet.dart';
@@ -171,10 +172,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     ref.read(userLocationProvider.notifier).update(initial);
     ref.read(liveTrackingEnabledProvider.notifier).setEnabled(true);
     final is3d = ref.read(is3dModeProvider) && !ref.read(lowPowerModeProvider);
-    _mapController.move(
-      LatLng(initial.latitude!, initial.longitude!),
-      is3d ? 15.2 : 12.8,
-    );
+    if (!is3d) {
+      _safeMapMove(
+        LatLng(initial.latitude!, initial.longitude!),
+        12.8,
+      );
+    }
     await _startLiveTrackingStreams();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -183,6 +186,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
           duration: Duration(seconds: 2),
         ),
       );
+    }
+  }
+
+  void _safeMapMove(LatLng center, double zoom) {
+    try {
+      _mapController.move(center, zoom);
+    } catch (_) {
+      // MapController is detached while 3D Overworld or List view is active.
     }
   }
 
@@ -203,23 +214,23 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     notifier.toggle();
     final next3d = ref.read(is3dModeProvider);
     if (next3d) {
-      // Focus tightly onto the active avatar (or Taj Mahal showcase) like an overworld game.
       final userLoc = ref.read(userLocationProvider);
       final demoOn = ref.read(demoJoystickModeProvider);
       final liveOn = ref.read(liveTrackingEnabledProvider);
-      LatLng target;
-      if (demoOn) {
-        target = ref.read(demoAvatarPositionProvider);
-      } else if (liveOn && userLoc != null && userLoc.hasCoordinates) {
-        target = LatLng(userLoc.latitude!, userLoc.longitude!);
-      } else {
-        // Automatically show the Demo Avatar so 3D Overworld immediately has a standing hero!
+      if (!demoOn && !(liveOn && userLoc != null && userLoc.hasCoordinates)) {
+        // Auto-enable the Demo Avatar so 3D Overworld immediately has an explorer hero.
         ref.read(demoJoystickModeProvider.notifier).setEnabled(true);
-        target = ref.read(demoAvatarPositionProvider);
       }
-      _mapController.move(target, 14.8);
     } else {
-      _mapController.move(_mapController.camera.center, _indiaZoom + 0.5);
+      // Re-center flat 2D map gracefully after widget rebuilds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final demoOn = ref.read(demoJoystickModeProvider);
+        final target = demoOn
+            ? ref.read(demoAvatarPositionProvider)
+            : _indiaCenter;
+        _safeMapMove(target, demoOn ? 11.5 : _indiaZoom);
+      });
     }
   }
 
@@ -235,7 +246,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
       final demoPos = ref.read(demoAvatarPositionProvider);
       final is3d =
           ref.read(is3dModeProvider) && !ref.read(lowPowerModeProvider);
-      _mapController.move(demoPos, is3d ? 14.8 : 13.5);
+      if (!is3d) {
+        _safeMapMove(demoPos, 13.5);
+      }
     }
   }
 
@@ -249,7 +262,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
   }
 
   void _recenterIndia() {
-    _mapController.move(_indiaCenter, _indiaZoom);
+    if (ref.read(is3dModeProvider)) {
+      ref.read(is3dModeProvider.notifier).setEnabled(false);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _safeMapMove(_indiaCenter, _indiaZoom);
+      });
+    } else {
+      _safeMapMove(_indiaCenter, _indiaZoom);
+    }
     ref.read(selectedPlaceIdProvider.notifier).select(null);
   }
 
@@ -267,7 +287,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     ref.read(selectedPlaceIdProvider.notifier).select(place.id);
     ref.read(browsedLandmarksProvider.notifier).markBrowsed(place.id);
     if (moveMap) {
-      _mapController.move(LatLng(place.latitude, place.longitude), 7.2);
+      _safeMapMove(LatLng(place.latitude, place.longitude), 7.2);
     }
 
     final discoveredIds = ref.read(discoveredPlaceIdsProvider);
@@ -584,14 +604,18 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                           deltaLng: delta.dx * 0.015,
                         );
                     final next = ref.read(demoAvatarPositionProvider);
-                    _mapController.move(next, _currentZoom);
+                    if (!is3d) {
+                      _safeMapMove(next, _currentZoom);
+                    }
                   },
                   onReset: () {
                     ref.read(demoAvatarPositionProvider.notifier).reset();
-                    _mapController.move(
-                      DemoAvatarPositionNotifier.initialCenter,
-                      10.5,
-                    );
+                    if (!is3d) {
+                      _safeMapMove(
+                        DemoAvatarPositionNotifier.initialCenter,
+                        10.5,
+                      );
+                    }
                   },
                 ),
               ),
@@ -754,20 +778,54 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     required LatLng demoPos,
     required UserAppearance? appearance,
   }) {
-    final targetTilt = is3d ? 0.88 : 0.0;
     final activePlayerPos = demoMode
         ? demoPos
         : (liveTracking && userLoc != null && userLoc.hasCoordinates)
         ? LatLng(userLoc.latitude!, userLoc.longitude!)
         : null;
 
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(end: targetTilt),
-      duration: lowPower ? Duration.zero : const Duration(milliseconds: 460),
-      curve: Curves.easeOutCubic,
-      builder: (context, tilt, _) {
-        final inPerspective = tilt > 0.05;
-        final mapWidget = FlutterMap(
+    if (is3d && !lowPower) {
+      final scenePlayerPos =
+          activePlayerPos ?? DemoAvatarPositionNotifier.initialCenter;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Overworld3dScene(
+            places: places,
+            discoveredIds: discoveredIds,
+            browsedIds: browsedIds,
+            playerPosition: scenePlayerPos,
+            isDemo: demoMode || activePlayerPos == null,
+            isDark: isDark,
+            lowPower: lowPower,
+            avatarKey: appearance?.avatarKey ?? 'compass',
+            frameKey: appearance?.frameKey ?? 'brass',
+            markerKey: appearance?.markerKey ?? 'beacon',
+            onPlaceTap: (place) => _openLandmark(place),
+            onExit3d: _toggle3dOverworld,
+          ),
+          if (places.isEmpty)
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 160),
+                child: KaalSetuEmptyView(
+                  title: 'No matching landmarks',
+                  description:
+                      'Try clearing your search or region/category filters to '
+                      'explore all Indian heritage sites.',
+                  actionLabel: filter.hasActiveFilters ? 'Clear Filters' : null,
+                  onAction: filter.hasActiveFilters ? _clearFilters : null,
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        FlutterMap(
           mapController: _mapController,
           options: MapOptions(
             initialCenter: _indiaCenter,
@@ -909,24 +967,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                     browsedIds,
                   );
 
-                  if (inPerspective) {
-                    return Marker(
-                      point: LatLng(place.latitude, place.longitude),
-                      width: 140,
-                      height: 120,
-                      alignment: Alignment.center,
-                      child: OverworldLandmarkBeacon(
-                        title: place.title,
-                        category: place.category,
-                        state: state,
-                        isSelected: isSelected,
-                        lowPower: lowPower,
-                        tiltAngle: tilt,
-                        onTap: () => _openLandmark(place, moveMap: true),
-                      ),
-                    );
-                  }
-
                   return Marker(
                     point: LatLng(place.latitude, place.longitude),
                     width: showExpanded ? 140 : 54,
@@ -944,149 +984,72 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                 if (activePlayerPos != null)
                   Marker(
                     point: activePlayerPos,
-                    width: inPerspective ? 136 : 96,
-                    height: inPerspective ? 140 : 96,
+                    width: 96,
+                    height: 96,
                     alignment: Alignment.center,
                     child: OverworldPlayer3d(
                       avatarKey: appearance?.avatarKey ?? 'compass',
                       frameKey: appearance?.frameKey ?? 'brass',
                       markerKey: appearance?.markerKey ?? 'beacon',
                       isDemo: demoMode,
-                      is3d: inPerspective,
+                      is3d: false,
                       lowPower: lowPower,
-                      tiltAngle: tilt,
                     ),
                   ),
               ],
             ),
           ],
-        );
-
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            // Base sky gradient visible behind horizon in 3D Overworld mode
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: isDark
-                      ? const [
-                          Color(0xFF060E1B),
-                          Color(0xFF142A48),
-                          Color(0xFF2B2230),
-                        ]
-                      : const [
-                          Color(0xFF7FAFD6),
-                          Color(0xFFD9C7A6),
-                          Color(0xFFE7DBC5),
-                        ],
+        ),
+        IndiaFocusOverlay(
+          isDark: isDark,
+          enabled: !lowPower,
+        ),
+        Positioned(
+          left: 14,
+          bottom: 66,
+          child: SafeArea(
+            top: false,
+            child: InkWell(
+              onTap: () => openVerifiedSourceUrl(
+                'https://www.openstreetmap.org/copyright',
+              ),
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 7,
+                  vertical: 3,
                 ),
-              ),
-            ),
-            // Oversized tilted ground plane so corners never clip in 3D view
-            OverflowBox(
-              maxWidth:
-                  MediaQuery.sizeOf(context).width *
-                  (inPerspective ? 1.85 : 1.0),
-              maxHeight:
-                  MediaQuery.sizeOf(context).height *
-                  (inPerspective ? 1.7 : 1.0),
-              child: Transform(
-                alignment: const Alignment(0, 0.25),
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, inPerspective ? 0.0014 : 0.0)
-                  ..rotateX(-tilt),
-                child: mapWidget,
-              ),
-            ),
-            // Atmospheric horizon mist blending sky into the 3D overworld
-            if (inPerspective)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: MediaQuery.sizeOf(context).height * 0.42,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: isDark
-                            ? [
-                                const Color(0xFF060E1B),
-                                const Color(0xCC162C4A),
-                                const Color(0x44162C4A),
-                                Colors.transparent,
-                              ]
-                            : [
-                                const Color(0xFF7FAFD6),
-                                const Color(0xBBDEC9A4),
-                                const Color(0x33DEC9A4),
-                                Colors.transparent,
-                              ],
-                        stops: const [0.0, 0.34, 0.68, 1.0],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            IndiaFocusOverlay(
-              isDark: isDark,
-              enabled: !lowPower && !inPerspective,
-            ),
-            Positioned(
-              left: 14,
-              bottom: 66,
-              child: SafeArea(
-                top: false,
-                child: InkWell(
-                  onTap: () => openVerifiedSourceUrl(
-                    'https://www.openstreetmap.org/copyright',
-                  ),
+                decoration: BoxDecoration(
+                  color: KaalSetuColors.midnight.withValues(alpha: 0.72),
                   borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: KaalSetuColors.midnight.withValues(alpha: 0.72),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Text(
-                      '© OpenStreetMap',
-                      style: TextStyle(
-                        color: KaalSetuColors.inkLightMuted,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                ),
+                child: const Text(
+                  '© OpenStreetMap',
+                  style: TextStyle(
+                    color: KaalSetuColors.inkLightMuted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
             ),
-            if (places.isEmpty)
-              Positioned.fill(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 160),
-                  child: KaalSetuEmptyView(
-                    title: 'No matching landmarks',
-                    description:
-                        'Try clearing your search or region/category filters to '
-                        'explore all Indian heritage sites.',
-                    actionLabel: filter.hasActiveFilters
-                        ? 'Clear Filters'
-                        : null,
-                    onAction: filter.hasActiveFilters ? _clearFilters : null,
-                  ),
-                ),
+          ),
+        ),
+        if (places.isEmpty)
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 160),
+              child: KaalSetuEmptyView(
+                title: 'No matching landmarks',
+                description:
+                    'Try clearing your search or region/category filters to '
+                    'explore all Indian heritage sites.',
+                actionLabel: filter.hasActiveFilters ? 'Clear Filters' : null,
+                onAction: filter.hasActiveFilters ? _clearFilters : null,
               ),
-          ],
-        );
-      },
+            ),
+          ),
+      ],
     );
   }
 
@@ -1552,12 +1515,81 @@ class _LandmarkListCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            HeritageArtBanner(
-              category: place.category,
-              era: place.era,
-              height: 126,
+            ClipRRect(
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(21),
+              ),
+              child: SizedBox(
+                height: 132,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (place.imageUrl != null &&
+                        place.imageUrl!.trim().isNotEmpty)
+                      Image.network(
+                        place.imageUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => HeritageArtBanner(
+                          category: place.category,
+                          era: place.era,
+                          height: 132,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(21),
+                          ),
+                        ),
+                      )
+                    else
+                      HeritageArtBanner(
+                        category: place.category,
+                        era: place.era,
+                        height: 132,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(21),
+                        ),
+                      ),
+                    if (place.historicalImageUrl != null &&
+                        place.historicalImageUrl!.trim().isNotEmpty)
+                      Positioned(
+                        right: 10,
+                        top: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: KaalSetuColors.midnight.withValues(
+                              alpha: 0.86,
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: KaalSetuColors.gold.withValues(alpha: 0.6),
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.history_rounded,
+                                size: 12,
+                                color: KaalSetuColors.goldLight,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Past Era',
+                                style: TextStyle(
+                                  color: KaalSetuColors.goldLight,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
             Padding(

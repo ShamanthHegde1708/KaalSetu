@@ -24,6 +24,20 @@ String artifactRarityLabel(String rarity) {
   return rarity.toUpperCase();
 }
 
+/// Star rating count (1–4) corresponding to each artifact rarity tier.
+int artifactRarityStars(String rarity) {
+  switch (rarity.toLowerCase()) {
+    case 'legendary':
+      return 4;
+    case 'epic':
+      return 3;
+    case 'rare':
+      return 2;
+    default:
+      return 1;
+  }
+}
+
 /// Maps server `symbolKey` identifiers to curated architectural emblems.
 IconData artifactSymbolIcon(String symbolKey) {
   switch (symbolKey) {

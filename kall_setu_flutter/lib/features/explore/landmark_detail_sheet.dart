@@ -12,7 +12,7 @@ import '../../providers/client_provider.dart';
 import '../../providers/collection_providers.dart';
 import '../../providers/discovery_providers.dart';
 import '../../providers/heritage_providers.dart';
-import '../../widgets/heritage_art_banner.dart';
+import '../../widgets/heritage_photo_viewer.dart';
 import '../auth/auth_sheet.dart';
 import '../collection/artifact_reveal_dialog.dart';
 import '../story/story_reader_screen.dart';
@@ -399,10 +399,14 @@ class _LandmarkDetailSheetState extends ConsumerState<LandmarkDetailSheet> {
                   controller: scrollController,
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
                   children: [
-                    HeritageArtBanner(
+                    HeritagePhotoViewer(
                       category: place.category,
                       era: place.era,
-                      height: 180,
+                      modernImageUrl: place.imageUrl,
+                      historicalImageUrl: place.historicalImageUrl,
+                      historicalImageCaption: place.historicalImageCaption,
+                      historicalImageSource: place.historicalImageSource,
+                      height: 196,
                     ),
                     const SizedBox(height: 16),
                     Wrap(
