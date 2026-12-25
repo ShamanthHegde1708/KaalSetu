@@ -190,11 +190,21 @@ void main() {
           enrollment.base32Secret,
           currentStep,
         );
+        final nearbyCodes = {
+          for (final d in [-1, 0, 1])
+            TotpService.generateCodeForStep(
+              enrollment.base32Secret,
+              currentStep + d,
+            ),
+        };
+        final wrongCode = ['000000', '111111', '222222', '333333'].firstWhere(
+          (c) => !nearbyCodes.contains(c),
+        );
 
         // Wrong code fails.
         final badConfirm = await endpoints.twoFactor.confirmEnrollment(
           explorerA,
-          '000000',
+          wrongCode,
         );
         expect(badConfirm.success, isFalse);
 
@@ -250,12 +260,12 @@ void main() {
         for (var i = 0; i < 4; i++) {
           final fail = await endpoints.twoFactor.verifyCode(
             explorerA,
-            '111111',
+            wrongCode,
           );
           expect(fail.success, isFalse);
         }
         await expectLater(
-          endpoints.twoFactor.verifyCode(explorerA, '111111'),
+          endpoints.twoFactor.verifyCode(explorerA, wrongCode),
           throwsA(
             isA<HeritageAccessException>().having(
               (e) => e.code,

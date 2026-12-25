@@ -13,6 +13,8 @@ jobs:
       VERSION: '4.2.0'
       SERVERPOD_PASSWORD_database: '8_lPC725-gYfIkUWyrdnjC9sUTqi3uwG'
       SERVERPOD_PASSWORD_redis: 'xlzqFA0q9uYJRgw8Sjbmu3-YhcXfJp6Y'
+      # Synthetic CI-only encryption key for TOTP unit tests (never used in prod).
+      SERVERPOD_PASSWORD_totpEncryptionKey: 'ci-test-only-totp-key-not-for-production-use'
 
     steps:
       - uses: actions/checkout@v4
