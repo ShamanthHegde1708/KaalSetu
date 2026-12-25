@@ -18,6 +18,16 @@ class GeoUtils {
         longitude <= 180.0;
   }
 
+  /// Returns true when [latitude] and [longitude] fall inside India's
+  /// geographic bounding box (used for community-submitted India landmarks).
+  static bool isWithinIndia(double latitude, double longitude) {
+    if (!isValidCoordinate(latitude, longitude)) return false;
+    return latitude >= 6.5 &&
+        latitude <= 37.5 &&
+        longitude >= 68.0 &&
+        longitude <= 97.5;
+  }
+
   /// Calculates the Haversine great-circle distance in meters between two points.
   static double distanceMeters({
     required double fromLat,

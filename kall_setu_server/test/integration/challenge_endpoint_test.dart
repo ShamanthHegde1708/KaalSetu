@@ -40,7 +40,7 @@ void main() {
       final inserted = await seedChallenges(session);
       final after = await HeritageChallenge.db.count(session);
 
-      expect(before, 15);
+      expect(before, 25);
       expect(inserted, 0);
       expect(after, before);
     });

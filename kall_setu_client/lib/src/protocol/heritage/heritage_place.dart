@@ -33,8 +33,11 @@ abstract class HeritagePlace
     required this.sourceTitle,
     required this.sourceUrl,
     bool? isPublished,
+    bool? isCommunitySubmitted,
+    this.submittedByUserId,
     DateTime? createdAt,
   }) : isPublished = isPublished ?? true,
+       isCommunitySubmitted = isCommunitySubmitted ?? false,
        createdAt = createdAt ?? DateTime.now();
 
   factory HeritagePlace({
@@ -56,6 +59,8 @@ abstract class HeritagePlace
     required String sourceTitle,
     required String sourceUrl,
     bool? isPublished,
+    bool? isCommunitySubmitted,
+    _isc.UuidValue? submittedByUserId,
     DateTime? createdAt,
   }) = _HeritagePlaceImpl;
 
@@ -84,6 +89,16 @@ abstract class HeritagePlace
       isPublished: jsonSerialization['isPublished'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['isPublished']),
+      isCommunitySubmitted: jsonSerialization['isCommunitySubmitted'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(
+              jsonSerialization['isCommunitySubmitted'],
+            ),
+      submittedByUserId: jsonSerialization['submittedByUserId'] == null
+          ? null
+          : _isc.UuidValueJsonExtension.fromJson(
+              jsonSerialization['submittedByUserId'],
+            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -129,6 +144,10 @@ abstract class HeritagePlace
 
   bool isPublished;
 
+  bool isCommunitySubmitted;
+
+  _isc.UuidValue? submittedByUserId;
+
   DateTime createdAt;
 
   /// Returns a shallow copy of this [HeritagePlace]
@@ -153,6 +172,8 @@ abstract class HeritagePlace
     String? sourceTitle,
     String? sourceUrl,
     bool? isPublished,
+    bool? isCommunitySubmitted,
+    _isc.UuidValue? submittedByUserId = const _isc.$UndefinedUuidValue(),
     DateTime? createdAt,
   });
   @override
@@ -179,6 +200,9 @@ abstract class HeritagePlace
       'sourceTitle': sourceTitle,
       'sourceUrl': sourceUrl,
       'isPublished': isPublished,
+      'isCommunitySubmitted': isCommunitySubmitted,
+      if (submittedByUserId != null)
+        'submittedByUserId': submittedByUserId?.toJson(),
       'createdAt': createdAt.toJson(),
     };
   }
@@ -207,6 +231,9 @@ abstract class HeritagePlace
       'sourceTitle': sourceTitle,
       'sourceUrl': sourceUrl,
       'isPublished': isPublished,
+      'isCommunitySubmitted': isCommunitySubmitted,
+      if (submittedByUserId != null)
+        'submittedByUserId': submittedByUserId?.toJson(),
       'createdAt': createdAt.toJson(),
     };
   }
@@ -239,6 +266,8 @@ class _HeritagePlaceImpl extends HeritagePlace {
     required String sourceTitle,
     required String sourceUrl,
     bool? isPublished,
+    bool? isCommunitySubmitted,
+    _isc.UuidValue? submittedByUserId,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -259,6 +288,8 @@ class _HeritagePlaceImpl extends HeritagePlace {
          sourceTitle: sourceTitle,
          sourceUrl: sourceUrl,
          isPublished: isPublished,
+         isCommunitySubmitted: isCommunitySubmitted,
+         submittedByUserId: submittedByUserId,
          createdAt: createdAt,
        );
 
@@ -285,6 +316,8 @@ class _HeritagePlaceImpl extends HeritagePlace {
     String? sourceTitle,
     String? sourceUrl,
     bool? isPublished,
+    bool? isCommunitySubmitted,
+    _isc.UuidValue? submittedByUserId = const _isc.$UndefinedUuidValue(),
     DateTime? createdAt,
   }) {
     return HeritagePlace(
@@ -313,6 +346,10 @@ class _HeritagePlaceImpl extends HeritagePlace {
       sourceTitle: sourceTitle ?? this.sourceTitle,
       sourceUrl: sourceUrl ?? this.sourceUrl,
       isPublished: isPublished ?? this.isPublished,
+      isCommunitySubmitted: isCommunitySubmitted ?? this.isCommunitySubmitted,
+      submittedByUserId: submittedByUserId is _isc.UndefinedSentinel
+          ? this.submittedByUserId
+          : submittedByUserId,
       createdAt: createdAt ?? this.createdAt,
     );
   }

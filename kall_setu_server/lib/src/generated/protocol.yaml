@@ -32,6 +32,8 @@ greeting:
 heritage:
   - getPublishedPlaces:
   - getPlaceById:
+  - submitHeritagePlace:
+  - deleteMySubmittedPlace:
   - getNearbyPlaces:
   - getPlaceStory:
 leaderboard:

@@ -1211,6 +1211,88 @@ class _HeritageEndpoint {
     });
   }
 
+  _ida.Future<_iwmfzadp.HeritagePlaceSummary> submitHeritagePlace(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required String title,
+    required String description,
+    required double latitude,
+    required double longitude,
+    required String category,
+    required String region,
+    String? era,
+    String? imageUrl,
+    String? sourceTitle,
+    String? sourceUrl,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'heritage',
+            method: 'submitHeritagePlace',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'heritage',
+          methodName: 'submitHeritagePlace',
+          parameters: _ist.testObjectToJson({
+            'title': title,
+            'description': description,
+            'latitude': latitude,
+            'longitude': longitude,
+            'category': category,
+            'region': region,
+            'era': era,
+            'imageUrl': imageUrl,
+            'sourceTitle': sourceTitle,
+            'sourceUrl': sourceUrl,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iwmfzadp.HeritagePlaceSummary>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<bool> deleteMySubmittedPlace(
+    _ist.TestSessionBuilder sessionBuilder,
+    int placeId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'heritage',
+            method: 'deleteMySubmittedPlace',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'heritage',
+          methodName: 'deleteMySubmittedPlace',
+          parameters: _ist.testObjectToJson({'placeId': placeId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<List<_iwmfzadp.HeritagePlaceSummary>> getNearbyPlaces(
     _ist.TestSessionBuilder sessionBuilder,
     double latitude,

@@ -5,7 +5,7 @@ import '../generated/protocol.dart';
 /// Original Indian heritage-inspired cosmetic items seeded idempotently.
 List<CosmeticItem> buildInitialCosmetics() {
   return [
-    // Avatars
+    // Avatars (10 total — 4 free starters so every explorer can pick right away!)
     CosmeticItem(
       slug: 'avatar-wanderer-compass',
       name: 'Wayfarer Compass',
@@ -17,6 +17,38 @@ List<CosmeticItem> buildInitialCosmetics() {
       isActive: true,
     ),
     CosmeticItem(
+      slug: 'avatar-heritage-nomad',
+      name: 'Temple Nomad',
+      description: 'Starter spire badge inspired by ancient stone sanctums.',
+      type: 'avatar',
+      costPoints: 0,
+      rarity: 'common',
+      visualKey: 'temple_spire',
+      isActive: true,
+    ),
+    CosmeticItem(
+      slug: 'avatar-lotus-seeker',
+      name: 'Lotus Seeker',
+      description:
+          'Serene starter medallion shaped like a blooming water lotus.',
+      type: 'avatar',
+      costPoints: 0,
+      rarity: 'common',
+      visualKey: 'lotus',
+      isActive: true,
+    ),
+    CosmeticItem(
+      slug: 'avatar-fort-scout',
+      name: 'Citadel Scout',
+      description:
+          'Starter crest modelled after hilltop ramparts and bastions.',
+      type: 'avatar',
+      costPoints: 0,
+      rarity: 'common',
+      visualKey: 'fort_shield',
+      isActive: true,
+    ),
+    CosmeticItem(
       slug: 'avatar-sun-traveler',
       name: 'Surya Traveler',
       description:
@@ -25,6 +57,47 @@ List<CosmeticItem> buildInitialCosmetics() {
       costPoints: 80,
       rarity: 'rare',
       visualKey: 'surya',
+      isActive: true,
+    ),
+    CosmeticItem(
+      slug: 'avatar-star-observer',
+      name: 'Nakshatra Scholar',
+      description: 'Celestial astrolabe emblem inspired by Jantar Mantar.',
+      type: 'avatar',
+      costPoints: 90,
+      rarity: 'rare',
+      visualKey: 'stargazer',
+      isActive: true,
+    ),
+    CosmeticItem(
+      slug: 'avatar-dune-chronicler',
+      name: 'Desert Chronicler',
+      description:
+          'Sandstone flame crest for tireless western trail explorers.',
+      type: 'avatar',
+      costPoints: 110,
+      rarity: 'epic',
+      visualKey: 'desert_flame',
+      isActive: true,
+    ),
+    CosmeticItem(
+      slug: 'avatar-monsoon-voyager',
+      name: 'Coastal Voyager',
+      description: 'Ocean-wave badge celebrating India’s historic sea ports.',
+      type: 'avatar',
+      costPoints: 120,
+      rarity: 'epic',
+      visualKey: 'ocean_wave',
+      isActive: true,
+    ),
+    CosmeticItem(
+      slug: 'avatar-crown-archivist',
+      name: 'Royal Archivist',
+      description: 'Ornate imperial crown awarded to devoted history keepers.',
+      type: 'avatar',
+      costPoints: 160,
+      rarity: 'epic',
+      visualKey: 'royal_crown',
       isActive: true,
     ),
     CosmeticItem(

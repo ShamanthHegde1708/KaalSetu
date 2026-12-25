@@ -10,6 +10,7 @@ import 'package:kall_setu_client/kall_setu_client.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/theme/kaal_setu_theme.dart';
+import '../../core/theme/kaal_setu_transitions.dart';
 import '../../core/utils/formatters.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/challenge_providers.dart';
@@ -21,6 +22,7 @@ import '../../providers/preferences_providers.dart';
 import '../../providers/shop_leaderboard_providers.dart';
 import '../../widgets/avatar_badge.dart';
 import '../../widgets/demo_joystick.dart';
+import '../../widgets/glass_surface.dart';
 import '../../widgets/heritage_art_banner.dart';
 import '../../widgets/india_focus_overlay.dart';
 import '../../widgets/landmark_pin.dart';
@@ -29,6 +31,7 @@ import '../../widgets/standing_3d_marker.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_sheet.dart';
 import '../leaderboard/leaderboard_screen.dart';
+import 'add_place_sheet.dart';
 import 'landmark_detail_sheet.dart';
 
 /// Primary Explore India screen featuring an interactive GPS-optional map,
@@ -44,6 +47,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     with WidgetsBindingObserver {
   static const LatLng _indiaCenter = LatLng(22.2, 79.0);
   static const double _indiaZoom = 4.9;
+  static final LatLngBounds _indiaBounds = LatLngBounds(
+    const LatLng(6.2, 67.5),
+    const LatLng(37.4, 97.8),
+  );
 
   final MapController _mapController = MapController();
   final TextEditingController _searchController = TextEditingController();
@@ -385,7 +392,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     final viewMode = ref.watch(exploreViewModeProvider);
     final filter = ref.watch(heritageFilterProvider);
     final placesAsync = ref.watch(filteredHeritagePlacesProvider);
-    final regions = ref.watch(heritageRegionsProvider);
     final categories = ref.watch(heritageCategoriesProvider);
     final selectedId = ref.watch(selectedPlaceIdProvider);
     final browsedIds = ref.watch(browsedLandmarksProvider);
@@ -432,28 +438,42 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                 ),
               ),
               data: (places) {
-                if (viewMode == ExploreViewMode.list) {
-                  return _buildListView(
-                    places,
-                    filter,
-                    browsedIds,
-                    discoveredIds,
-                  );
-                }
-                return _buildMapView(
-                  places,
-                  filter,
-                  selectedId,
-                  browsedIds,
-                  discoveredIds,
-                  isDark: isDark,
-                  lowPower: lowPower,
-                  is3d: is3d,
-                  liveTracking: liveTracking,
-                  demoMode: demoMode,
-                  userLoc: userLoc,
-                  demoPos: demoPos,
-                  appearance: appearance,
+                return AnimatedSwitcher(
+                  duration: lowPower
+                      ? Duration.zero
+                      : const Duration(milliseconds: 280),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: viewMode == ExploreViewMode.list
+                      ? KeyedSubtree(
+                          key: const ValueKey('explore_list_view'),
+                          child: _buildListView(
+                            places,
+                            filter,
+                            browsedIds,
+                            discoveredIds,
+                          ),
+                        )
+                      : KeyedSubtree(
+                          key: ValueKey(
+                            is3d ? 'explore_3d_view' : 'explore_2d_view',
+                          ),
+                          child: _buildMapView(
+                            places,
+                            filter,
+                            selectedId,
+                            browsedIds,
+                            discoveredIds,
+                            isDark: isDark,
+                            lowPower: lowPower,
+                            is3d: is3d,
+                            liveTracking: liveTracking,
+                            demoMode: demoMode,
+                            userLoc: userLoc,
+                            demoPos: demoPos,
+                            appearance: appearance,
+                          ),
+                        ),
                 );
               },
             ),
@@ -499,19 +519,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                         ref.invalidate(myAvailableChallengesProvider);
                         ref.invalidate(myChallengeCompletionsProvider);
                       },
+                      lowPower: lowPower,
                     ),
-                    if (regions.isNotEmpty || categories.isNotEmpty) ...[
+                    if (categories.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       _FilterStrip(
-                        regions: regions,
                         categories: categories,
-                        selectedRegion: filter.region,
                         selectedCategory: filter.category,
-                        onRegionSelected: (region) => ref
-                            .read(heritageFilterProvider.notifier)
-                            .setRegion(
-                              filter.region == region ? null : region,
-                            ),
                         onCategorySelected: (cat) => ref
                             .read(heritageFilterProvider.notifier)
                             .setCategory(
@@ -625,12 +639,41 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
           if (viewMode == ExploreViewMode.map)
             Positioned(
               right: 12,
-              bottom: 78,
+              bottom: 148,
               child: SafeArea(
                 top: false,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    _MapRailButton(
+                      tooltip: 'Add your own heritage location in India',
+                      icon: Icons.add_location_alt_rounded,
+                      active: false,
+                      onTap: () async {
+                        final lat = userLoc != null && userLoc.hasCoordinates
+                            ? userLoc.latitude
+                            : _indiaCenter.latitude;
+                        final lng = userLoc != null && userLoc.hasCoordinates
+                            ? userLoc.longitude
+                            : _indiaCenter.longitude;
+                        final created = await showAddPlaceSheet(
+                          context,
+                          initialLat: lat,
+                          initialLng: lng,
+                        );
+                        if (created != null && mounted) {
+                          ScaffoldMessenger.of(this.context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                '${created.title} added to the India map!',
+                              ),
+                            ),
+                          );
+                          _openLandmark(created, moveMap: true);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 8),
                     _MapRailButton(
                       tooltip: _locatingPlayer
                           ? 'Getting your location…'
@@ -672,9 +715,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                       icon: Icons.leaderboard_rounded,
                       active: false,
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const LeaderboardScreen(),
-                        ),
+                        kaalSetuRoute<void>(const LeaderboardScreen()),
                       ),
                     ),
                   ],
@@ -688,27 +729,20 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
               data: (places) => Positioned(
                 left: 14,
                 right: 14,
-                bottom: 18,
+                bottom: 84,
                 child: SafeArea(
                   top: false,
                   child: Row(
                     children: [
                       Flexible(
-                        child: Container(
+                        child: GlassSurface(
+                          lowPower: lowPower,
+                          blurSigma: 12,
+                          opacity: 0.72,
+                          borderRadius: BorderRadius.circular(999),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: KaalSetuColors.midnight.withValues(
-                              alpha: 0.9,
-                            ),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: KaalSetuColors.gold.withValues(
-                                alpha: 0.32,
-                              ),
-                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -725,7 +759,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                                       ? 'DEMO MODE • Simulated movement (no points)'
                                       : discoveredIds.isNotEmpty
                                       ? '${discoveredIds.length}/${places.length} discovered • $totalPoints pts'
-                                      : '${places.length} sites • Browsing without GPS',
+                                      : '${places.length} India sites • Tap + to add',
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     color: KaalSetuColors.parchment,
@@ -741,7 +775,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                       const SizedBox(width: 10),
                       FloatingActionButton.small(
                         heroTag: 'recenter_india_fab',
-                        backgroundColor: KaalSetuColors.midnight,
+                        backgroundColor: KaalSetuColors.midnight.withValues(
+                          alpha: 0.88,
+                        ),
                         foregroundColor: KaalSetuColors.goldLight,
                         tooltip: 'Center on India',
                         shape: CircleBorder(
@@ -830,8 +866,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
           options: MapOptions(
             initialCenter: _indiaCenter,
             initialZoom: _indiaZoom,
-            minZoom: 3.8,
+            minZoom: 4.5,
             maxZoom: 18,
+            cameraConstraint: CameraConstraint.contain(bounds: _indiaBounds),
             backgroundColor: isDark
                 ? const Color(0xFF132236)
                 : const Color(0xFFE7DBC5),
@@ -1091,7 +1128,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                 await ref.read(filteredHeritagePlacesProvider.future);
               },
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 198, 16, 32),
+                padding: const EdgeInsets.fromLTRB(16, 198, 16, 110),
                 itemCount: places.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 14),
                 itemBuilder: (context, index) {
@@ -1126,6 +1163,7 @@ class _TopHudCard extends StatelessWidget {
   final ValueChanged<String> onSearchChanged;
   final VoidCallback onClearSearch;
   final VoidCallback onRefresh;
+  final bool lowPower;
 
   const _TopHudCard({
     required this.viewMode,
@@ -1140,13 +1178,11 @@ class _TopHudCard extends StatelessWidget {
     required this.onSearchChanged,
     required this.onClearSearch,
     required this.onRefresh,
+    required this.lowPower,
   });
 
   @override
   Widget build(BuildContext context) {
-    final surface = isDark
-        ? KaalSetuColors.midnight.withValues(alpha: 0.92)
-        : KaalSetuColors.parchmentCard.withValues(alpha: 0.95);
     final titleColor = isDark
         ? KaalSetuColors.goldLight
         : KaalSetuColors.midnight;
@@ -1154,22 +1190,12 @@ class _TopHudCard extends StatelessWidget {
         ? KaalSetuColors.parchment
         : KaalSetuColors.inkDark;
 
-    return Container(
+    return GlassSurface(
+      lowPower: lowPower,
+      blurSigma: 16,
+      opacity: isDark ? 0.68 : 0.8,
+      borderRadius: BorderRadius.circular(22),
       padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: KaalSetuColors.gold.withValues(alpha: isDark ? 0.28 : 0.45),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.32 : 0.14),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
       child: Column(
         children: [
           Row(
@@ -1348,20 +1374,14 @@ class _ModeToggleButton extends StatelessWidget {
 }
 
 class _FilterStrip extends StatelessWidget {
-  final List<String> regions;
   final List<String> categories;
-  final String? selectedRegion;
   final String? selectedCategory;
-  final ValueChanged<String> onRegionSelected;
   final ValueChanged<String> onCategorySelected;
   final VoidCallback? onClearAll;
 
   const _FilterStrip({
-    required this.regions,
     required this.categories,
-    required this.selectedRegion,
     required this.selectedCategory,
-    required this.onRegionSelected,
     required this.onCategorySelected,
     this.onClearAll,
   });
@@ -1380,15 +1400,6 @@ class _FilterStrip extends StatelessWidget {
               selected: false,
               highlightBorder: KaalSetuColors.sandstone,
               onTap: onClearAll!,
-            ),
-            const SizedBox(width: 6),
-          ],
-          for (final region in regions) ...[
-            _ChipPill(
-              label: region,
-              icon: Icons.place_outlined,
-              selected: selectedRegion == region,
-              onTap: () => onRegionSelected(region),
             ),
             const SizedBox(width: 6),
           ],
@@ -1546,6 +1557,32 @@ class _LandmarkListCard extends StatelessWidget {
                         height: 132,
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(21),
+                        ),
+                      ),
+                    if (place.isCommunitySubmitted)
+                      Positioned(
+                        left: 10,
+                        top: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: KaalSetuColors.sandstoneDeep.withValues(
+                              alpha: 0.9,
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Text(
+                            'COMMUNITY',
+                            style: TextStyle(
+                              color: KaalSetuColors.parchment,
+                              fontSize: 9.8,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
                         ),
                       ),
                     if (place.historicalImageUrl != null &&

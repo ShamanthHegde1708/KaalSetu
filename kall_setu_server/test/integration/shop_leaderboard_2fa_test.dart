@@ -45,7 +45,7 @@ void main() {
       final inserted = await seedCosmetics(session);
       final after = await CosmeticItem.db.count(session);
 
-      expect(before, 12);
+      expect(before, 19);
       expect(inserted, 0);
       expect(after, before);
     });

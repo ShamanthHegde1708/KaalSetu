@@ -587,6 +587,45 @@ class EndpointHeritage extends _isc.EndpointRef {
         {'placeId': placeId},
       );
 
+  /// Allows an authenticated explorer to add a community heritage location in
+  /// India with strict server-side validation, HTTPS-only URLs, and per-user
+  /// submission limits.
+  _ida.Future<_ic7rxfkt.HeritagePlaceSummary> submitHeritagePlace({
+    required String title,
+    required String description,
+    required double latitude,
+    required double longitude,
+    required String category,
+    required String region,
+    String? era,
+    String? imageUrl,
+    String? sourceTitle,
+    String? sourceUrl,
+  }) => caller.callServerEndpoint<_ic7rxfkt.HeritagePlaceSummary>(
+    'heritage',
+    'submitHeritagePlace',
+    {
+      'title': title,
+      'description': description,
+      'latitude': latitude,
+      'longitude': longitude,
+      'category': category,
+      'region': region,
+      'era': era,
+      'imageUrl': imageUrl,
+      'sourceTitle': sourceTitle,
+      'sourceUrl': sourceUrl,
+    },
+  );
+
+  /// Deletes a community heritage location strictly owned by the caller.
+  _ida.Future<bool> deleteMySubmittedPlace(int placeId) =>
+      caller.callServerEndpoint<bool>(
+        'heritage',
+        'deleteMySubmittedPlace',
+        {'placeId': placeId},
+      );
+
   /// Returns published landmarks within [radiusMeters] sorted nearest-first.
   _ida.Future<List<_ic7rxfkt.HeritagePlaceSummary>> getNearbyPlaces(
     double latitude,

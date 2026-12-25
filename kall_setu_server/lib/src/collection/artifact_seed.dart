@@ -22,11 +22,11 @@ class _ArtifactSeedSpec {
   });
 }
 
-/// 15 collectible heritage artifacts across all 4 rarity tiers:
-/// - Common (40–50 pts): 4 artifacts
-/// - Rare (80 pts): 4 artifacts
-/// - Epic (120 pts): 4 artifacts
-/// - Legendary (150–180 pts): 3 artifacts
+/// 25 collectible heritage artifacts across all 4 rarity tiers:
+/// - Common (40–50 pts): 7 artifacts
+/// - Rare (80 pts): 7 artifacts
+/// - Epic (120 pts): 6 artifacts
+/// - Legendary (150 pts): 5 artifacts
 const List<_ArtifactSeedSpec> _artifactSpecs = [
   _ArtifactSeedSpec(
     placeSlug: 'taj-mahal-agra',
@@ -192,6 +192,106 @@ const List<_ArtifactSeedSpec> _artifactSpecs = [
     rarity: 'common',
     pointsReward: 50,
     symbolKey: 'temple_spire',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'mysore-palace-karnataka',
+    slug: 'wodeyar-durbar-crest',
+    name: 'Wodeyar Durbar Crest',
+    description:
+        'Gilded Indo-Saracenic palace emblem honouring Mysuru’s famed ceremonial halls.',
+    rarity: 'rare',
+    pointsReward: 80,
+    symbolKey: 'lotus_dome',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'charminar-hyderabad',
+    slug: 'four-minaret-sigil',
+    name: 'Four-Minaret Sigil',
+    description:
+        'Granite and stucco medallion modelled on Hyderabad’s iconic 1591 landmark.',
+    rarity: 'common',
+    pointsReward: 50,
+    symbolKey: 'tower_pillar',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'hawa-mahal-jaipur',
+    slug: 'jharokha-breeze-seal',
+    name: 'Jharokha Breeze Seal',
+    description:
+        'Honeycomb sandstone token echoing the 953 latticed windows of Hawa Mahal.',
+    rarity: 'rare',
+    pointsReward: 80,
+    symbolKey: 'garden_arch',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'amber-fort-jaipur',
+    slug: 'sheesh-mahal-prism',
+    name: 'Sheesh Mahal Prism',
+    description:
+        'Mirror-mosaic emblem inspired by the hilltop Rajput citadel overlooking Maota Lake.',
+    rarity: 'epic',
+    pointsReward: 120,
+    symbolKey: 'astrolabe',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'fatehpur-sikri-up',
+    slug: 'buland-darwaza-seal',
+    name: 'Buland Darwaza Seal',
+    description:
+        'Red sandstone seal commemorating Emperor Akbar’s towering imperial victory gate.',
+    rarity: 'epic',
+    pointsReward: 120,
+    symbolKey: 'garden_arch',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'meenakshi-temple-madurai',
+    slug: 'pandya-gopuram-crest',
+    name: 'Pandya Gopuram Crest',
+    description:
+        'Sculpted gateway emblem inspired by Madurai’s vibrant multi-tiered temple towers.',
+    rarity: 'legendary',
+    pointsReward: 150,
+    symbolKey: 'temple_spire',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'golden-temple-amritsar',
+    slug: 'amrit-sarovar-lotus',
+    name: 'Amrit Sarovar Lotus',
+    description:
+        'Golden reflection seal celebrating Amritsar’s serene lakeside sanctum.',
+    rarity: 'legendary',
+    pointsReward: 150,
+    symbolKey: 'lotus_dome',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'mahabodhi-temple-bodh-gaya',
+    slug: 'bodhi-leaf-medallion',
+    name: 'Bodhi Leaf Medallion',
+    description:
+        'Timeless sandstone leaf badge inspired by the sacred precinct at Bodh Gaya.',
+    rarity: 'rare',
+    pointsReward: 80,
+    symbolKey: 'sun_wheel',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'india-gate-delhi',
+    slug: 'kartavya-arch-token',
+    name: 'Kartavya Arch Token',
+    description:
+        'Minimal sandstone token honouring New Delhi’s 42-metre ceremonial memorial arch.',
+    rarity: 'common',
+    pointsReward: 40,
+    symbolKey: 'tower_pillar',
+  ),
+  _ArtifactSeedSpec(
+    placeSlug: 'elephanta-caves-mumbai',
+    slug: 'trimurti-basalt-badge',
+    name: 'Trimurti Basalt Badge',
+    description:
+        'Island-cave emblem referencing the monumental rock-cut reliefs on Gharapuri Island.',
+    rarity: 'common',
+    pointsReward: 50,
+    symbolKey: 'monolith_cave',
   ),
 ];
 

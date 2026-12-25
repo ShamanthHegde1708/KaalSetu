@@ -44,7 +44,7 @@ void main() {
         sessionBuilder,
       );
 
-      expect(places.length, 15);
+      expect(places.length, 25);
       expect(places.every((p) => p.slug != 'draft-unpublished-site'), isTrue);
       final taj = places.firstWhere((p) => p.slug == 'taj-mahal-agra');
       expect(taj.imageUrl, isNotNull);
@@ -61,13 +61,13 @@ void main() {
         sessionBuilder,
         region: 'South India',
       );
-      expect(south.length, 2);
+      expect(south.length, 5);
 
       final temples = await endpoints.heritage.getPublishedPlaces(
         sessionBuilder,
         category: 'Temple',
       );
-      expect(temples.length, 3);
+      expect(temples.length, 6);
 
       final search = await endpoints.heritage.getPublishedPlaces(
         sessionBuilder,
@@ -87,8 +87,119 @@ void main() {
         sessionBuilder,
         query: '%_\\',
       );
-      expect(wildcardOnly.length, 15);
+      expect(wildcardOnly.length, 25);
     });
+
+    test(
+      'submitHeritagePlace validates auth, India bounds, URLs & ownership delete',
+      () async {
+        // Unauthenticated submission blocked.
+        await expectLater(
+          endpoints.heritage.submitHeritagePlace(
+            sessionBuilder,
+            title: 'Gol Gumbaz',
+            description: 'Historic domed mausoleum in Vijayapura, Karnataka.',
+            latitude: 16.8302,
+            longitude: 75.7359,
+            category: 'Monument',
+            region: 'South India',
+          ),
+          throwsA(
+            isA<HeritageAccessException>().having(
+              (e) => e.code,
+              'code',
+              'unauthorized',
+            ),
+          ),
+        );
+
+        final userA = sessionBuilder.copyWith(
+          authentication: AuthenticationOverride.authenticationInfo(
+            '55555555-5555-4555-8555-000000000001',
+            {},
+          ),
+        );
+        final userB = sessionBuilder.copyWith(
+          authentication: AuthenticationOverride.authenticationInfo(
+            '55555555-5555-4555-8555-000000000002',
+            {},
+          ),
+        );
+
+        // Outside-India coordinates rejected.
+        await expectLater(
+          endpoints.heritage.submitHeritagePlace(
+            userA,
+            title: 'Eiffel Tower',
+            description: 'Trying to submit a non-India coordinate.',
+            latitude: 48.8584,
+            longitude: 2.2945,
+            category: 'Monument',
+            region: 'North India',
+          ),
+          throwsA(
+            isA<HeritageAccessException>().having(
+              (e) => e.code,
+              'code',
+              'outside_india',
+            ),
+          ),
+        );
+
+        // Non-HTTPS URL rejected.
+        await expectLater(
+          endpoints.heritage.submitHeritagePlace(
+            userA,
+            title: 'Gol Gumbaz',
+            description: 'Historic domed mausoleum in Vijayapura, Karnataka.',
+            latitude: 16.8302,
+            longitude: 75.7359,
+            category: 'Monument',
+            region: 'South India',
+            imageUrl: 'javascript:alert(1)',
+          ),
+          throwsA(
+            isA<HeritageAccessException>().having(
+              (e) => e.code,
+              'code',
+              'invalid_url',
+            ),
+          ),
+        );
+
+        // Valid India submission succeeds and sets ownership flags.
+        final created = await endpoints.heritage.submitHeritagePlace(
+          userA,
+          title: 'Gol Gumbaz',
+          description: 'Historic domed mausoleum in Vijayapura, Karnataka.',
+          latitude: 16.8302,
+          longitude: 75.7359,
+          category: 'Monument',
+          region: 'South India',
+        );
+        expect(created.isCommunitySubmitted, isTrue);
+        expect(created.submittedByMe, isTrue);
+
+        // User B cannot delete User A's location.
+        await expectLater(
+          endpoints.heritage.deleteMySubmittedPlace(userB, created.id),
+          throwsA(
+            isA<HeritageAccessException>().having(
+              (e) => e.code,
+              'code',
+              'forbidden',
+            ),
+          ),
+        );
+
+        // User A can delete their own location.
+        final deleted = await endpoints.heritage.deleteMySubmittedPlace(
+          userA,
+          created.id,
+        );
+        expect(deleted, isTrue);
+      },
+    );
 
     test('getPlaceById validates IDs and hides unpublished places', () async {
       await expectLater(

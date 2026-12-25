@@ -8,6 +8,7 @@ import 'package:kall_setu/core/utils/formatters.dart';
 import 'package:kall_setu/features/challenges/challenges_screen.dart';
 import 'package:kall_setu/features/collection/artifact_reveal_dialog.dart';
 import 'package:kall_setu/features/collection/collection_screen.dart';
+import 'package:kall_setu/features/explore/add_place_sheet.dart';
 import 'package:kall_setu/features/explore/explore_screen.dart';
 import 'package:kall_setu/features/leaderboard/leaderboard_screen.dart';
 import 'package:kall_setu/features/onboarding/onboarding_screen.dart';
@@ -423,6 +424,8 @@ void main() {
     expect(find.text('Profile & Progress'), findsOneWidget);
     expect(find.text('310 Total Points'), findsOneWidget);
     expect(find.text('60 pts'), findsOneWidget);
+    expect(find.text('Change Avatar'), findsOneWidget);
+    expect(find.text('Edit Display Name'), findsOneWidget);
   });
 
   test('parseVerifiedSourceUrl accepts only valid HTTPS URLs', () {
@@ -667,4 +670,77 @@ void main() {
       expect(find.text('Wikimedia Commons (Public Domain)'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'Explore hides region tags (East/West/North/South) from top bar',
+    (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final samples = [
+        _samplePlace(id: 1, title: 'Taj Mahal', region: 'North India'),
+        _samplePlace(id: 2, title: 'Sun Temple, Konark', region: 'East India'),
+        _samplePlace(id: 3, title: 'Ellora Caves', region: 'West India'),
+      ];
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            isSignedInProvider.overrideWith(_FakeSignedOutAuthNotifier.new),
+            demoModeAvailableProvider.overrideWith((ref) async => false),
+            myDiscoveriesProvider.overrideWith((ref) async => []),
+            allHeritagePlacesProvider.overrideWith((ref) async => samples),
+            filteredHeritagePlacesProvider.overrideWith((ref) async => samples),
+          ],
+          child: MaterialApp(
+            theme: KaalSetuTheme.buildTheme(),
+            home: const ExploreScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('East India'), findsNothing);
+      expect(find.text('West India'), findsNothing);
+      expect(find.text('North India'), findsNothing);
+      expect(find.text('Tomb & Garden'), findsOneWidget);
+    },
+  );
+
+  testWidgets('AddPlaceSheet renders India-scoped form and validates fields', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          isSignedInProvider.overrideWith(_FakeSignedInAuthNotifier.new),
+        ],
+        child: MaterialApp(
+          theme: KaalSetuTheme.buildTheme(),
+          home: const Scaffold(
+            body: AddPlaceSheet(initialLat: 20.5937, initialLng: 78.9629),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add Heritage Location'), findsOneWidget);
+    expect(find.text('Use My GPS Position'), findsOneWidget);
+    expect(find.text('Add Location to India Map'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Add Location to India Map'));
+    await tester.tap(find.text('Add Location to India Map'));
+    await tester.pump();
+    expect(find.text('Enter at least 3 characters.'), findsOneWidget);
+  });
 }

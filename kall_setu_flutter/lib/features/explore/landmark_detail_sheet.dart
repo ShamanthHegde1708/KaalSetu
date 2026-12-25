@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kall_setu_client/kall_setu_client.dart';
 
 import '../../core/theme/kaal_setu_theme.dart';
+import '../../core/theme/kaal_setu_transitions.dart';
 import '../../core/utils/formatters.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/challenge_providers.dart';
@@ -294,8 +295,8 @@ class _LandmarkDetailSheetState extends ConsumerState<LandmarkDetailSheet> {
       final navigator = Navigator.of(context);
       navigator.pop();
       await navigator.push(
-        MaterialPageRoute<void>(
-          builder: (_) => StoryReaderScreen(
+        kaalSetuRoute<void>(
+          StoryReaderScreen(
             story: story,
             justUnlocked: false,
           ),
@@ -432,6 +433,12 @@ class _LandmarkDetailSheetState extends ConsumerState<LandmarkDetailSheet> {
                               '${formatDistanceMeters(place.discoveryRadiusMeters)} radius',
                           color: KaalSetuColors.goldLight,
                         ),
+                        if (place.isCommunitySubmitted)
+                          const _MetaPill(
+                            icon: Icons.group_rounded,
+                            label: 'Community Site',
+                            color: KaalSetuColors.terracotta,
+                          ),
                         if (computedDistance != null)
                           _MetaPill(
                             icon: Icons.near_me_rounded,
@@ -753,6 +760,54 @@ class _LandmarkDetailSheetState extends ConsumerState<LandmarkDetailSheet> {
                         ),
                       ),
                     ),
+                    if (place.submittedByMe) ...[
+                      const SizedBox(height: 12),
+                      TextButton.icon(
+                        onPressed: _isWorking
+                            ? null
+                            : () async {
+                                setState(() => _isWorking = true);
+                                try {
+                                  final client = ref.read(
+                                    serverpodClientProvider,
+                                  );
+                                  await client.heritage.deleteMySubmittedPlace(
+                                    place.id,
+                                  );
+                                  ref.invalidate(allHeritagePlacesProvider);
+                                  ref.invalidate(
+                                    filteredHeritagePlacesProvider,
+                                  );
+                                  if (context.mounted) {
+                                    Navigator.of(context).pop();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Removed ${place.title} from the map.',
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                } on HeritageAccessException catch (e) {
+                                  _setFeedback(e.message, isError: true);
+                                } catch (_) {
+                                  _setFeedback(
+                                    'Could not remove this location right now.',
+                                    isError: true,
+                                  );
+                                } finally {
+                                  if (mounted) {
+                                    setState(() => _isWorking = false);
+                                  }
+                                }
+                              },
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFFFF9A94),
+                        ),
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        label: const Text('Remove My Location'),
+                      ),
+                    ],
                   ],
                 ),
               ),

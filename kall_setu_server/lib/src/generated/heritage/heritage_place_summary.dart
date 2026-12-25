@@ -33,8 +33,11 @@ abstract class HeritagePlaceSummary
     required this.sourceTitle,
     required this.sourceUrl,
     this.distanceMeters,
+    bool? isCommunitySubmitted,
+    bool? submittedByMe,
     required this.createdAt,
-  });
+  }) : isCommunitySubmitted = isCommunitySubmitted ?? false,
+       submittedByMe = submittedByMe ?? false;
 
   factory HeritagePlaceSummary({
     required int id,
@@ -54,6 +57,8 @@ abstract class HeritagePlaceSummary
     required String sourceTitle,
     required String sourceUrl,
     double? distanceMeters,
+    bool? isCommunitySubmitted,
+    bool? submittedByMe,
     required DateTime createdAt,
   }) = _HeritagePlaceSummaryImpl;
 
@@ -81,6 +86,14 @@ abstract class HeritagePlaceSummary
       sourceTitle: jsonSerialization['sourceTitle'] as String,
       sourceUrl: jsonSerialization['sourceUrl'] as String,
       distanceMeters: (jsonSerialization['distanceMeters'] as num?)?.toDouble(),
+      isCommunitySubmitted: jsonSerialization['isCommunitySubmitted'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(
+              jsonSerialization['isCommunitySubmitted'],
+            ),
+      submittedByMe: jsonSerialization['submittedByMe'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['submittedByMe']),
       createdAt: _is.DateTimeJsonExtension.fromJson(
         jsonSerialization['createdAt'],
       ),
@@ -121,6 +134,10 @@ abstract class HeritagePlaceSummary
 
   double? distanceMeters;
 
+  bool isCommunitySubmitted;
+
+  bool submittedByMe;
+
   DateTime createdAt;
 
   /// Returns a shallow copy of this [HeritagePlaceSummary]
@@ -144,6 +161,8 @@ abstract class HeritagePlaceSummary
     String? sourceTitle,
     String? sourceUrl,
     double? distanceMeters,
+    bool? isCommunitySubmitted,
+    bool? submittedByMe,
     DateTime? createdAt,
   });
   @override
@@ -169,6 +188,8 @@ abstract class HeritagePlaceSummary
       'sourceTitle': sourceTitle,
       'sourceUrl': sourceUrl,
       if (distanceMeters != null) 'distanceMeters': distanceMeters,
+      'isCommunitySubmitted': isCommunitySubmitted,
+      'submittedByMe': submittedByMe,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -196,6 +217,8 @@ abstract class HeritagePlaceSummary
       'sourceTitle': sourceTitle,
       'sourceUrl': sourceUrl,
       if (distanceMeters != null) 'distanceMeters': distanceMeters,
+      'isCommunitySubmitted': isCommunitySubmitted,
+      'submittedByMe': submittedByMe,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -227,6 +250,8 @@ class _HeritagePlaceSummaryImpl extends HeritagePlaceSummary {
     required String sourceTitle,
     required String sourceUrl,
     double? distanceMeters,
+    bool? isCommunitySubmitted,
+    bool? submittedByMe,
     required DateTime createdAt,
   }) : super._(
          id: id,
@@ -246,6 +271,8 @@ class _HeritagePlaceSummaryImpl extends HeritagePlaceSummary {
          sourceTitle: sourceTitle,
          sourceUrl: sourceUrl,
          distanceMeters: distanceMeters,
+         isCommunitySubmitted: isCommunitySubmitted,
+         submittedByMe: submittedByMe,
          createdAt: createdAt,
        );
 
@@ -271,6 +298,8 @@ class _HeritagePlaceSummaryImpl extends HeritagePlaceSummary {
     String? sourceTitle,
     String? sourceUrl,
     Object? distanceMeters = _Undefined,
+    bool? isCommunitySubmitted,
+    bool? submittedByMe,
     DateTime? createdAt,
   }) {
     return HeritagePlaceSummary(
@@ -300,6 +329,8 @@ class _HeritagePlaceSummaryImpl extends HeritagePlaceSummary {
       distanceMeters: distanceMeters is double?
           ? distanceMeters
           : this.distanceMeters,
+      isCommunitySubmitted: isCommunitySubmitted ?? this.isCommunitySubmitted,
+      submittedByMe: submittedByMe ?? this.submittedByMe,
       createdAt: createdAt ?? this.createdAt,
     );
   }

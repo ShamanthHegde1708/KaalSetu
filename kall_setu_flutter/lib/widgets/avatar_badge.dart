@@ -11,8 +11,48 @@ IconData avatarKeyIcon(String key) {
       return Icons.wb_sunny_rounded;
     case 'peacock':
       return Icons.auto_awesome_rounded;
+    case 'temple_spire':
+      return Icons.temple_hindu_rounded;
+    case 'lotus':
+      return Icons.spa_rounded;
+    case 'fort_shield':
+      return Icons.fort_rounded;
+    case 'stargazer':
+      return Icons.public_rounded;
+    case 'desert_flame':
+      return Icons.local_fire_department_rounded;
+    case 'ocean_wave':
+      return Icons.water_rounded;
+    case 'royal_crown':
+      return Icons.workspace_premium_rounded;
     default:
       return Icons.explore_rounded;
+  }
+}
+
+/// Accent palette for each avatar so every explorer looks genuinely distinct.
+Color avatarKeyAccent(String key) {
+  switch (key) {
+    case 'surya':
+      return const Color(0xFFFFB703);
+    case 'peacock':
+      return const Color(0xFF4ECDC4);
+    case 'temple_spire':
+      return const Color(0xFFE07A5F);
+    case 'lotus':
+      return const Color(0xFFF28482);
+    case 'fort_shield':
+      return const Color(0xFFC9ADA7);
+    case 'stargazer':
+      return const Color(0xFF72B5F7);
+    case 'desert_flame':
+      return const Color(0xFFF48C06);
+    case 'ocean_wave':
+      return const Color(0xFF48CAE4);
+    case 'royal_crown':
+      return const Color(0xFFFFD166);
+    default:
+      return KaalSetuColors.goldLight;
   }
 }
 
@@ -58,12 +98,18 @@ class AvatarBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ring = frameKeyColor(frameKey);
+    final iconAccent = avatarKeyAccent(avatarKey);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: KaalSetuColors.midnight,
+        gradient: RadialGradient(
+          colors: [
+            iconAccent.withValues(alpha: 0.24),
+            KaalSetuColors.midnight,
+          ],
+        ),
         border: Border.all(
           color: ring,
           width: frameKey == 'gilded' ? 3.2 : 2.2,
@@ -82,7 +128,7 @@ class AvatarBadge extends StatelessWidget {
         child: Icon(
           avatarKeyIcon(avatarKey),
           size: size * 0.5,
-          color: ring,
+          color: iconAccent,
         ),
       ),
     );

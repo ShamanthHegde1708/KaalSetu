@@ -18,6 +18,8 @@ fields:
   sourceTitle: String
   sourceUrl: String
   isPublished: bool, default=true
+  isCommunitySubmitted: bool, default=false
+  submittedByUserId: UuidValue?
   createdAt: DateTime, default=now
 indexes:
   heritage_place_slug_unique_idx:
@@ -27,3 +29,5 @@ indexes:
     fields: isPublished, region
   heritage_place_published_category_idx:
     fields: isPublished, category
+  heritage_place_submitter_idx:
+    fields: submittedByUserId

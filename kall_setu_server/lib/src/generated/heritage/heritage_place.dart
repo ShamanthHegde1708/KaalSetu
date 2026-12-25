@@ -34,8 +34,11 @@ abstract class HeritagePlace
     required this.sourceTitle,
     required this.sourceUrl,
     bool? isPublished,
+    bool? isCommunitySubmitted,
+    this.submittedByUserId,
     DateTime? createdAt,
   }) : isPublished = isPublished ?? true,
+       isCommunitySubmitted = isCommunitySubmitted ?? false,
        createdAt = createdAt ?? DateTime.now();
 
   factory HeritagePlace({
@@ -57,6 +60,8 @@ abstract class HeritagePlace
     required String sourceTitle,
     required String sourceUrl,
     bool? isPublished,
+    bool? isCommunitySubmitted,
+    _is.UuidValue? submittedByUserId,
     DateTime? createdAt,
   }) = _HeritagePlaceImpl;
 
@@ -85,6 +90,16 @@ abstract class HeritagePlace
       isPublished: jsonSerialization['isPublished'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['isPublished']),
+      isCommunitySubmitted: jsonSerialization['isCommunitySubmitted'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(
+              jsonSerialization['isCommunitySubmitted'],
+            ),
+      submittedByUserId: jsonSerialization['submittedByUserId'] == null
+          ? null
+          : _is.UuidValueJsonExtension.fromJson(
+              jsonSerialization['submittedByUserId'],
+            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -132,6 +147,10 @@ abstract class HeritagePlace
 
   bool isPublished;
 
+  bool isCommunitySubmitted;
+
+  _is.UuidValue? submittedByUserId;
+
   DateTime createdAt;
 
   @override
@@ -159,6 +178,8 @@ abstract class HeritagePlace
     String? sourceTitle,
     String? sourceUrl,
     bool? isPublished,
+    bool? isCommunitySubmitted,
+    _is.UuidValue? submittedByUserId = const _is.$UndefinedUuidValue(),
     DateTime? createdAt,
   });
   @override
@@ -185,6 +206,9 @@ abstract class HeritagePlace
       'sourceTitle': sourceTitle,
       'sourceUrl': sourceUrl,
       'isPublished': isPublished,
+      'isCommunitySubmitted': isCommunitySubmitted,
+      if (submittedByUserId != null)
+        'submittedByUserId': submittedByUserId?.toJson(),
       'createdAt': createdAt.toJson(),
     };
   }
@@ -213,6 +237,9 @@ abstract class HeritagePlace
       'sourceTitle': sourceTitle,
       'sourceUrl': sourceUrl,
       'isPublished': isPublished,
+      'isCommunitySubmitted': isCommunitySubmitted,
+      if (submittedByUserId != null)
+        'submittedByUserId': submittedByUserId?.toJson(),
       'createdAt': createdAt.toJson(),
     };
   }
@@ -267,6 +294,8 @@ class _HeritagePlaceImpl extends HeritagePlace {
     required String sourceTitle,
     required String sourceUrl,
     bool? isPublished,
+    bool? isCommunitySubmitted,
+    _is.UuidValue? submittedByUserId,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -287,6 +316,8 @@ class _HeritagePlaceImpl extends HeritagePlace {
          sourceTitle: sourceTitle,
          sourceUrl: sourceUrl,
          isPublished: isPublished,
+         isCommunitySubmitted: isCommunitySubmitted,
+         submittedByUserId: submittedByUserId,
          createdAt: createdAt,
        );
 
@@ -313,6 +344,8 @@ class _HeritagePlaceImpl extends HeritagePlace {
     String? sourceTitle,
     String? sourceUrl,
     bool? isPublished,
+    bool? isCommunitySubmitted,
+    _is.UuidValue? submittedByUserId = const _is.$UndefinedUuidValue(),
     DateTime? createdAt,
   }) {
     return HeritagePlace(
@@ -341,6 +374,10 @@ class _HeritagePlaceImpl extends HeritagePlace {
       sourceTitle: sourceTitle ?? this.sourceTitle,
       sourceUrl: sourceUrl ?? this.sourceUrl,
       isPublished: isPublished ?? this.isPublished,
+      isCommunitySubmitted: isCommunitySubmitted ?? this.isCommunitySubmitted,
+      submittedByUserId: submittedByUserId is _is.UndefinedSentinel
+          ? this.submittedByUserId
+          : submittedByUserId,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -439,6 +476,19 @@ class HeritagePlaceUpdateTable extends _is.UpdateTable<HeritagePlaceTable> {
     value,
   );
 
+  _is.ColumnValue<bool, bool> isCommunitySubmitted(bool value) =>
+      _is.ColumnValue(
+        table.isCommunitySubmitted,
+        value,
+      );
+
+  _is.ColumnValue<_is.UuidValue, _is.UuidValue> submittedByUserId(
+    _is.UuidValue? value,
+  ) => _is.ColumnValue(
+    table.submittedByUserId,
+    value,
+  );
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
         table.createdAt,
@@ -519,6 +569,15 @@ class HeritagePlaceTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    isCommunitySubmitted = _is.ColumnBool(
+      'isCommunitySubmitted',
+      this,
+      hasDefault: true,
+    );
+    submittedByUserId = _is.ColumnUuid(
+      'submittedByUserId',
+      this,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -562,6 +621,10 @@ class HeritagePlaceTable extends _is.Table<int?> {
 
   late final _is.ColumnBool isPublished;
 
+  late final _is.ColumnBool isCommunitySubmitted;
+
+  late final _is.ColumnUuid submittedByUserId;
+
   late final _is.ColumnDateTime createdAt;
 
   @override
@@ -584,6 +647,8 @@ class HeritagePlaceTable extends _is.Table<int?> {
     sourceTitle,
     sourceUrl,
     isPublished,
+    isCommunitySubmitted,
+    submittedByUserId,
     createdAt,
   ];
 }

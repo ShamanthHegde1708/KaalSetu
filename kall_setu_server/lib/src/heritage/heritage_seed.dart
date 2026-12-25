@@ -491,6 +491,290 @@ List<HeritagePlace> buildInitialHeritagePlaces() {
       isPublished: true,
       createdAt: now,
     ),
+    HeritagePlace(
+      slug: 'mysore-palace-karnataka',
+      title: 'Mysore Palace',
+      description:
+          'The grand Indo-Saracenic royal residence of the Wadiyar dynasty, '
+          'famous for its gilded Durbar Hall and stained-glass ceilings.',
+      historicalStory:
+          'Rebuilt between 1897 and 1912 after fire damaged the earlier wooden '
+          'palace, Amba Vilas (Mysore Palace) blends Hindu, Mughal, Rajput, and '
+          'Gothic architectural styles into a luminous granite-and-marble '
+          'landmark in Mysuru. Designed by British architect Henry Irwin, its '
+          'soaring domes, ornate arches, and carved rosewood doors remain a '
+          'centrepiece of Karnataka’s living cultural heritage.',
+      latitude: 12.30389,
+      longitude: 76.65444,
+      discoveryRadiusMeters: 260,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Mysore_Palace_Morning.jpg/330px-Mysore_Palace_Morning.jpg',
+      category: 'Fort & Palace',
+      region: 'South India',
+      era: 'Early 20th Century CE',
+      sourceTitle: 'Karnataka Tourism — Mysuru Palace',
+      sourceUrl: 'https://karnatakatourism.org',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'charminar-hyderabad',
+      title: 'Charminar, Hyderabad',
+      description:
+          'Four soaring granite minarets rising above the bustling Old City '
+          'of Hyderabad, built in 1591 to anchor the Qutb Shahi capital.',
+      historicalStory:
+          'Constructed in 1591 CE by Muhammad Quli Qutb Shah, the fifth ruler '
+          'of the Qutb Shahi dynasty, Charminar sits at the crossroads of '
+          'historic trade routes in Hyderabad. Built of granite, limestone, '
+          'mortar, and pulverized marble, each of its four minarets rises '
+          '48.7 metres high and encloses a stucco-decorated upper mosque.',
+      latitude: 17.36163,
+      longitude: 78.47467,
+      discoveryRadiusMeters: 220,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Charminar_Hyderabad_1.jpg/330px-Charminar_Hyderabad_1.jpg',
+      historicalImageUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/The_Char_Minar_gate,_Hyderabad,_in_1880.jpg?width=640',
+      historicalImageCaption:
+          'Charminar photographed in 1880 (Lala Deen Dayal albumen print)',
+      historicalImageSource:
+          'Wikimedia Commons — The Char Minar gate, Hyderabad, in 1880.jpg (Public Domain)',
+      category: 'Monument',
+      region: 'South India',
+      era: '16th Century CE',
+      sourceTitle: 'Telangana Tourism — Charminar',
+      sourceUrl: 'https://tourism.telangana.gov.in',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'hawa-mahal-jaipur',
+      title: 'Hawa Mahal, Jaipur',
+      description:
+          'Jaipur’s iconic red-and-pink sandstone "Palace of the Winds," '
+          'pierced by 953 carved lattice windows to catch cooling breezes.',
+      historicalStory:
+          'Built in 1799 by Maharaja Sawai Pratap Singh and designed by Lal '
+          'Chand Ustad, Hawa Mahal rises five slender storeys high like the '
+          'crown of Krishna. Its honeycomb of tiny jharokha windows harnessed '
+          'the Venturi effect to draw cool air across the royal chambers during '
+          'Rajasthan’s scorching summers.',
+      latitude: 26.9239,
+      longitude: 75.8267,
+      discoveryRadiusMeters: 200,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg/330px-East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg',
+      category: 'Fort & Palace',
+      region: 'West India',
+      era: '18th Century CE',
+      sourceTitle: 'Rajasthan Tourism — Hawa Mahal, Jaipur',
+      sourceUrl: 'https://www.tourism.rajasthan.gov.in',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'amber-fort-jaipur',
+      title: 'Amer (Amber) Fort',
+      description:
+          'A commanding Rajput citadel rising over Maota Lake, renowned for '
+          'its intricate mirror-work Sheesh Mahal and sandstone courtyards.',
+      historicalStory:
+          'Set on a rocky ridge outside Jaipur, Amer Fort expanded dramatically '
+          'under Raja Man Singh I in the late 16th century. Its four tiered '
+          'courtyards combine Rajput defensive architecture with delicate '
+          'Mughal-inspired marble inlays and the glittering glass mosaics of '
+          'the Sheesh Mahal. It forms part of UNESCO’s Hill Forts of Rajasthan '
+          'inscribed in 2013.',
+      latitude: 26.9859,
+      longitude: 75.8507,
+      discoveryRadiusMeters: 300,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/20191219_Fort_Amber%2C_Amer%2C_Jaipur_0955_9481.jpg/330px-20191219_Fort_Amber%2C_Amer%2C_Jaipur_0955_9481.jpg',
+      category: 'Fort & Palace',
+      region: 'West India',
+      era: '16th–17th Century CE',
+      sourceTitle:
+          'UNESCO World Heritage Centre — Hill Forts of Rajasthan (List #247)',
+      sourceUrl: 'https://whc.unesco.org/en/list/247/',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'fatehpur-sikri-up',
+      title: 'Fatehpur Sikri',
+      description:
+          'Emperor Akbar’s short-lived red sandstone capital, crowned by the '
+          'towering Buland Darwaza victory gateway.',
+      historicalStory:
+          'Founded in 1571 by Mughal Emperor Akbar as his imperial capital, '
+          'Fatehpur Sikri ("City of Victory") showcases a remarkable synthesis '
+          'of Timurid, Persian, and Gujarati architectural craftsmanship. '
+          'Although largely abandoned after 1585 due to water constraints, its '
+          'palaces, Diwan-i-Khas, Panch Mahal, and colossal Buland Darwaza '
+          'survive remarkably intact. Inscribed by UNESCO in 1986.',
+      latitude: 27.091,
+      longitude: 77.661,
+      discoveryRadiusMeters: 320,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Fatehput_Sikiri_Buland_Darwaza_gate_2010.jpg/330px-Fatehput_Sikiri_Buland_Darwaza_gate_2010.jpg',
+      historicalImageUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Exterieur_van_de_poort_%27Buland_Darwaza%27_van_het_paleis_van_Fatehpur_Sikri%2C_RP-F-AA3187-G.jpg?width=640',
+      historicalImageCaption:
+          'Buland Darwaza photographed in the 19th century (Shepherd & Robertson)',
+      historicalImageSource:
+          'Wikimedia Commons — Buland Darwaza, RP-F-AA3187-G (Public Domain)',
+      category: 'Ruins & City',
+      region: 'North India',
+      era: '16th Century CE',
+      sourceTitle: 'UNESCO World Heritage Centre — Fatehpur Sikri (List #255)',
+      sourceUrl: 'https://whc.unesco.org/en/list/255/',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'meenakshi-temple-madurai',
+      title: 'Meenakshi Amman Temple',
+      description:
+          'An iconic historic temple city on the Vaigai River famed for its '
+          'kaleidoscopic multi-storey Dravidian gopuram towers.',
+      historicalStory:
+          'Anchoring the ancient Tamil city of Madurai on the south bank of '
+          'the Vaigai River, the Meenakshi Amman Temple complex took its '
+          'present monumental form largely during the Nayak dynasty in the '
+          '16th and 17th centuries. Fourteen sculpted gopuram gateway towers '
+          'and the Thousand Pillar Hall make it one of India’s most vibrant '
+          'living centres of classical architecture, music, and ritual.',
+      latitude: 9.9197,
+      longitude: 78.1194,
+      discoveryRadiusMeters: 260,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/An_aerial_view_of_Madurai_city_from_atop_of_Meenakshi_Amman_temple.jpg/330px-An_aerial_view_of_Madurai_city_from_atop_of_Meenakshi_Amman_temple.jpg',
+      category: 'Temple',
+      region: 'South India',
+      era: '16th–17th Century CE',
+      sourceTitle: 'Tamil Nadu Tourism — Meenakshi Amman Temple',
+      sourceUrl: 'https://www.tamilnadutourism.tn.gov.in',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'golden-temple-amritsar',
+      title: 'Sri Harmandir Sahib (Golden Temple)',
+      description:
+          'The radiant gilded Sikh sanctum floating amid the serene reflective '
+          'waters of the Amrit Sarovar in Amritsar.',
+      historicalStory:
+          'Founded in the late 16th century under the fourth and fifth Sikh '
+          'Gurus, Sri Harmandir Sahib is designed with four open doorways to '
+          'symbolize openness to people from all directions and backgrounds. '
+          'Clad in gleaming gold leaf during the 19th century under Maharaja '
+          'Ranjit Singh, the sanctum rises above the sacred Amrit Sarovar '
+          'pool and hosts the world’s largest continuous community kitchen '
+          '(langar).',
+      latitude: 31.62,
+      longitude: 74.87639,
+      discoveryRadiusMeters: 260,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/The_Golden_Temple_of_Amrithsar_7.jpg/330px-The_Golden_Temple_of_Amrithsar_7.jpg',
+      historicalImageUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/1880_photograph_of_the_Golden_Temple,_Darbar_Sahib,_sacred_pool_and_nearby_buildings,_Amritsar.jpg?width=640',
+      historicalImageCaption:
+          'Harmandir Sahib & sacred pool photographed in 1880 (George Craddock)',
+      historicalImageSource:
+          'Wikimedia Commons — 1880 photograph of the Golden Temple (Public Domain)',
+      category: 'Temple',
+      region: 'North India',
+      era: '16th–19th Century CE',
+      sourceTitle: 'Punjab Tourism — Sri Harmandir Sahib, Amritsar',
+      sourceUrl: 'https://punjabtourism.punjab.gov.in',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'mahabodhi-temple-bodh-gaya',
+      title: 'Mahabodhi Temple Complex',
+      description:
+          'One of the earliest surviving brick temples in India, marking the '
+          'sacred precinct where the Buddha attained enlightenment.',
+      historicalStory:
+          'Originally established by Mauryan Emperor Ashoka in the 3rd century '
+          'BCE beside the Bodhi Tree in Bodh Gaya, the present 50-metre '
+          'pyramidal brick sanctuary dates mainly from the 5th–6th centuries CE '
+          'during the late Gupta period. Carved stone railings from the Shunga '
+          'era still encircle parts of the sacred ground. Inscribed by UNESCO '
+          'in 2002.',
+      latitude: 24.696,
+      longitude: 84.9913,
+      discoveryRadiusMeters: 260,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Mahabodhitemple.jpg/330px-Mahabodhitemple.jpg',
+      historicalImageUrl:
+          'https://commons.wikimedia.org/wiki/Special:FilePath/Bodh_Gaya_Sunga_railings_4.jpg?width=640',
+      historicalImageCaption:
+          'Shunga-era carved railings at Bodh Gaya photographed in 1880 (H.B.W. Garrick)',
+      historicalImageSource:
+          'Wikimedia Commons — Bodh Gaya Sunga railings 4.jpg (Public Domain)',
+      category: 'Temple',
+      region: 'East India',
+      era: '3rd BCE – 6th CE',
+      sourceTitle:
+          'UNESCO World Heritage Centre — Mahabodhi Temple Complex (List #1056)',
+      sourceUrl: 'https://whc.unesco.org/en/list/1056/',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'india-gate-delhi',
+      title: 'India Gate, New Delhi',
+      description:
+          'A soaring 42-metre sandstone memorial arch anchoring Kartavya Path '
+          'in the ceremonial heart of New Delhi.',
+      historicalStory:
+          'Designed by Sir Edwin Lutyens and completed in 1931, India Gate '
+          'stands as a solemn war memorial inscribed with the names of over '
+          '13,000 soldiers of the British Indian Army who died in the First '
+          'World War. Surrounded by expansive lawns and reflecting pools, it '
+          'remains one of the capital’s most recognizable civic landmarks.',
+      latitude: 28.61286,
+      longitude: 77.22931,
+      discoveryRadiusMeters: 240,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/India_Gate_%28All_India_War_Memorial%29.jpg/330px-India_Gate_%28All_India_War_Memorial%29.jpg',
+      category: 'Monument',
+      region: 'North India',
+      era: 'Early 20th Century CE',
+      sourceTitle: 'Incredible India — India Gate, New Delhi',
+      sourceUrl: 'https://www.incredibleindia.gov.in',
+      isPublished: true,
+      createdAt: now,
+    ),
+    HeritagePlace(
+      slug: 'elephanta-caves-mumbai',
+      title: 'Elephanta Caves',
+      description:
+          'Island rock-cut basalt sanctuaries in Mumbai Harbour celebrated for '
+          'the monumental three-headed Trimurti sculpture.',
+      historicalStory:
+          'Carved primarily in the 5th to 6th centuries CE on Gharapuri Island '
+          'across Mumbai Harbour, the Elephanta Caves preserve sweeping '
+          'pillared halls dedicated to Shiva. The centerpiece is the towering '
+          'six-metre Trimurti relief depicting creator, preserver, and '
+          'destroyer aspects emerging from living stone. Inscribed by UNESCO '
+          'in 1987.',
+      latitude: 18.96333,
+      longitude: 72.93139,
+      discoveryRadiusMeters: 280,
+      imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Elephanta_Caves_Trimurti.jpg/330px-Elephanta_Caves_Trimurti.jpg',
+      category: 'Rock-Cut Caves',
+      region: 'West India',
+      era: '5th–6th Century CE',
+      sourceTitle: 'UNESCO World Heritage Centre — Elephanta Caves (List #244)',
+      sourceUrl: 'https://whc.unesco.org/en/list/244/',
+      isPublished: true,
+      createdAt: now,
+    ),
   ];
 }
 

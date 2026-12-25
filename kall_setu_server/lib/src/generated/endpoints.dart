@@ -679,6 +679,98 @@ class Endpoints extends _is.EndpointDispatch {
                     params['placeId'],
                   ),
         ),
+        'submitHeritagePlace': _is.MethodConnector(
+          name: 'submitHeritagePlace',
+          params: {
+            'title': _is.ParameterDescription(
+              name: 'title',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'description': _is.ParameterDescription(
+              name: 'description',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'latitude': _is.ParameterDescription(
+              name: 'latitude',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'longitude': _is.ParameterDescription(
+              name: 'longitude',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'category': _is.ParameterDescription(
+              name: 'category',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'region': _is.ParameterDescription(
+              name: 'region',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'era': _is.ParameterDescription(
+              name: 'era',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'imageUrl': _is.ParameterDescription(
+              name: 'imageUrl',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'sourceTitle': _is.ParameterDescription(
+              name: 'sourceTitle',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'sourceUrl': _is.ParameterDescription(
+              name: 'sourceUrl',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['heritage'] as _iob6pl5l.HeritageEndpoint)
+                  .submitHeritagePlace(
+                    session,
+                    title: params['title'],
+                    description: params['description'],
+                    latitude: params['latitude'],
+                    longitude: params['longitude'],
+                    category: params['category'],
+                    region: params['region'],
+                    era: params['era'],
+                    imageUrl: params['imageUrl'],
+                    sourceTitle: params['sourceTitle'],
+                    sourceUrl: params['sourceUrl'],
+                  ),
+        ),
+        'deleteMySubmittedPlace': _is.MethodConnector(
+          name: 'deleteMySubmittedPlace',
+          params: {
+            'placeId': _is.ParameterDescription(
+              name: 'placeId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['heritage'] as _iob6pl5l.HeritageEndpoint)
+                  .deleteMySubmittedPlace(
+                    session,
+                    params['placeId'],
+                  ),
+        ),
         'getNearbyPlaces': _is.MethodConnector(
           name: 'getNearbyPlaces',
           params: {

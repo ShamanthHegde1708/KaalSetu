@@ -20,22 +20,22 @@ class IndiaFocusOverlay extends StatelessWidget {
     if (!enabled) return const SizedBox.shrink();
 
     final edgeColor = isDark
-        ? const Color(0xAA08111D)
-        : const Color(0x88E7DCC6);
+        ? const Color(0xDD07101C)
+        : const Color(0xCCE7DCC6);
 
     return IgnorePointer(
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: const Alignment(0.0, 0.04),
-            radius: 0.92,
+            center: const Alignment(0.0, 0.02),
+            radius: 0.78,
             colors: [
               Colors.transparent,
               Colors.transparent,
-              edgeColor.withValues(alpha: 0.25),
+              edgeColor.withValues(alpha: 0.42),
               edgeColor,
             ],
-            stops: const [0.0, 0.56, 0.78, 1.0],
+            stops: const [0.0, 0.46, 0.72, 1.0],
           ),
         ),
       ),
