@@ -1,0 +1,19 @@
+class: Artifact
+table: artifact
+fields:
+  slug: String
+  name: String
+  description: String
+  heritagePlaceId: int, relation(parent=heritage_place, onDelete=Cascade)
+  rarity: String
+  pointsReward: int
+  symbolKey: String
+  imageUrl: String?
+  isActive: bool, default=true
+indexes:
+  artifact_slug_unique_idx:
+    fields: slug
+    unique: true
+  artifact_place_unique_idx:
+    fields: heritagePlaceId
+    unique: true

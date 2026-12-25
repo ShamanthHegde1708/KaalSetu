@@ -1,0 +1,9 @@
+### Server-validated outcome returned when discovering a heritage landmark.
+class: DiscoveryResult
+fields:
+  alreadyDiscovered: bool
+  discovery: UserDiscovery
+  story: HeritageStory
+  earnedArtifact: Artifact?
+  distanceMeters: double
+  message: String

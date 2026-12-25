@@ -1,0 +1,13 @@
+class: ChallengeCompletion
+table: challenge_completion
+fields:
+  userId: UuidValue
+  challengeId: int, relation(parent=heritage_challenge, onDelete=Cascade)
+  completedAt: DateTime, default=now
+  awardedPoints: int
+indexes:
+  challenge_completion_user_challenge_unique_idx:
+    fields: userId, challengeId
+    unique: true
+  challenge_completion_user_idx:
+    fields: userId

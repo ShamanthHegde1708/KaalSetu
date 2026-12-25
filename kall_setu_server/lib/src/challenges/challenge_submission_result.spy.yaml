@@ -1,0 +1,8 @@
+### Server-verified outcome of submitting an answer to a heritage challenge.
+class: ChallengeSubmissionResult
+fields:
+  challengeId: int
+  isCorrect: bool
+  alreadyCompleted: bool
+  awardedPoints: int
+  feedback: String

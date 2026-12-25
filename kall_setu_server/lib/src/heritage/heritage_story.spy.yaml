@@ -1,0 +1,13 @@
+### Unlocked historical story payload with verified source citations.
+class: HeritageStory
+fields:
+  placeId: int
+  title: String
+  historicalStory: String
+  category: String
+  region: String
+  era: String?
+  imageUrl: String?
+  sourceTitle: String
+  sourceUrl: String
+  discoveredAt: DateTime?

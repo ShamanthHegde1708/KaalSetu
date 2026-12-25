@@ -1,0 +1,12 @@
+### Server-computed exploration progress summary for the signed-in user.
+class: ExplorerProgress
+fields:
+  totalPlaces: int
+  discoveredPlaces: int
+  totalArtifacts: int
+  collectedArtifacts: int
+  discoveryPoints: int
+  artifactPoints: int
+  challengePoints: int
+  totalPoints: int
+  explorerRank: String

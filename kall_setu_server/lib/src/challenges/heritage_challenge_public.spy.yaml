@@ -1,0 +1,14 @@
+### Safe client DTO for heritage challenges (omits server-only correctAnswer).
+class: HeritageChallengePublic
+fields:
+  id: int
+  heritagePlaceId: int
+  placeTitle: String
+  title: String
+  description: String
+  question: String
+  options: List<String>
+  pointsReward: int
+  isCompleted: bool
+  completedAt: DateTime?
+  awardedPoints: int?

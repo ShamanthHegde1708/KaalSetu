@@ -1,0 +1,8 @@
+### Discovery state of a single heritage landmark for the signed-in user.
+class: DiscoveryStatus
+fields:
+  placeId: int
+  isDiscovered: bool
+  discoveredAt: DateTime?
+  discoveryMethod: String?
+  awardedPoints: int?

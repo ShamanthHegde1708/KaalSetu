@@ -1,0 +1,36 @@
+emailIdp:
+  - startOtpLogin:
+  - verifyOtpLoginCode:
+  - finishOtpLogin:
+  - finishOtpRegistration:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+jwtRefresh:
+  - refreshAccessToken:
+challenge:
+  - getChallengesForPlace:
+  - getMyAvailableChallenges:
+  - submitChallengeAnswer:
+  - getMyChallengeCompletions:
+collection:
+  - getMyCollection:
+  - getMyProgress:
+  - getArtifactDetails:
+discovery:
+  - isDemoModeAvailable:
+  - discoverPlace:
+  - getMyDiscoveries:
+  - getDiscoveryStatus:
+greeting:
+  - hello:
+heritage:
+  - getPublishedPlaces:
+  - getPlaceById:
+  - getNearbyPlaces:
+  - getPlaceStory:

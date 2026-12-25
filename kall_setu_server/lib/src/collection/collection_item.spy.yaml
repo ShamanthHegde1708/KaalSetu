@@ -1,0 +1,8 @@
+### Gallery item combining artifact metadata with caller ownership status.
+class: CollectionItem
+fields:
+  artifact: Artifact
+  placeTitle: String
+  placeRegion: String
+  isCollected: bool
+  collectedAt: DateTime?

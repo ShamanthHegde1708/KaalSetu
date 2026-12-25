@@ -1,0 +1,13 @@
+class: UserCollection
+table: user_collection
+fields:
+  userId: UuidValue
+  artifactId: int, relation(parent=artifact, onDelete=Cascade)
+  heritagePlaceId: int, relation(parent=heritage_place, onDelete=Cascade)
+  collectedAt: DateTime, default=now
+indexes:
+  user_collection_user_artifact_unique_idx:
+    fields: userId, artifactId
+    unique: true
+  user_collection_user_idx:
+    fields: userId

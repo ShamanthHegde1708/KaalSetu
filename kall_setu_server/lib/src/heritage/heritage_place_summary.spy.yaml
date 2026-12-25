@@ -1,0 +1,18 @@
+### Public landmark summary without locked historical story text.
+class: HeritagePlaceSummary
+fields:
+  id: int
+  slug: String
+  title: String
+  description: String
+  latitude: double
+  longitude: double
+  discoveryRadiusMeters: double
+  imageUrl: String?
+  category: String
+  region: String
+  era: String?
+  sourceTitle: String
+  sourceUrl: String
+  distanceMeters: double?
+  createdAt: DateTime

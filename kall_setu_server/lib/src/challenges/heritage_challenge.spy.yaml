@@ -1,0 +1,18 @@
+class: HeritageChallenge
+table: heritage_challenge
+fields:
+  slug: String
+  heritagePlaceId: int, relation(parent=heritage_place, onDelete=Cascade)
+  title: String
+  description: String
+  question: String
+  options: List<String>
+  correctAnswer: String?, scope=serverOnly
+  pointsReward: int
+  isActive: bool, default=true
+indexes:
+  heritage_challenge_slug_unique_idx:
+    fields: slug
+    unique: true
+  heritage_challenge_place_idx:
+    fields: heritagePlaceId

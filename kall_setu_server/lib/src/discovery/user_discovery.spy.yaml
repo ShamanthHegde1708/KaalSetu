@@ -1,0 +1,15 @@
+class: UserDiscovery
+table: user_discovery
+fields:
+  userId: UuidValue
+  heritagePlaceId: int, relation(parent=heritage_place, onDelete=Cascade)
+  discoveredAt: DateTime, default=now
+  discoveryMethod: String
+  awardedPoints: int
+  artifactId: int?
+indexes:
+  user_discovery_user_place_unique_idx:
+    fields: userId, heritagePlaceId
+    unique: true
+  user_discovery_user_idx:
+    fields: userId

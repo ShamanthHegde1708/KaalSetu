@@ -1,0 +1,5 @@
+### Serializable error returned for invalid queries or locked heritage access.
+exception: HeritageAccessException
+fields:
+  code: String
+  message: String
