@@ -84,12 +84,27 @@ Future<LocationReadResult> readCurrentDeviceLocation() async {
       );
     }
 
-    final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        timeLimit: Duration(seconds: 15),
-      ),
-    );
+    Position? position;
+    try {
+      position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 8),
+        ),
+      );
+    } catch (_) {
+      // Fallback to cached device location when live GPS times out indoors.
+      position = await Geolocator.getLastKnownPosition();
+    }
+
+    if (position == null) {
+      return const LocationReadResult(
+        status: LocationReadStatus.unavailable,
+        errorMessage:
+            'Could not get a GPS fix right now. If you are on a web preview '
+            'or indoors, tap Demo Avatar to preview your live marker.',
+      );
+    }
 
     return LocationReadResult(
       status: LocationReadStatus.success,

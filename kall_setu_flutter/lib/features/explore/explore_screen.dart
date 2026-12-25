@@ -24,6 +24,7 @@ import '../../widgets/demo_joystick.dart';
 import '../../widgets/heritage_art_banner.dart';
 import '../../widgets/india_focus_overlay.dart';
 import '../../widgets/landmark_pin.dart';
+import '../../widgets/standing_3d_marker.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_sheet.dart';
 import '../leaderboard/leaderboard_screen.dart';
@@ -48,6 +49,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
   Timer? _searchDebounce;
   StreamSubscription<Position>? _positionSub;
   double _currentZoom = _indiaZoom;
+  bool _locatingPlayer = false;
   late final MotionSafetyNotifier _motionSafety;
 
   @override
@@ -131,6 +133,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
   }
 
   Future<void> _toggleLiveTracking() async {
+    if (_locatingPlayer) return;
     final currentlyOn = ref.read(liveTrackingEnabledProvider);
     if (currentlyOn) {
       _stopLiveTrackingStreams();
@@ -139,13 +142,25 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
       return;
     }
 
+    setState(() => _locatingPlayer = true);
     final initial = await readCurrentDeviceLocation();
     if (!mounted) return;
+    setState(() => _locatingPlayer = false);
+
     if (!initial.hasCoordinates) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
+          duration: const Duration(seconds: 6),
           content: Text(
             initial.errorMessage ?? 'Location access unavailable right now.',
+          ),
+          action: SnackBarAction(
+            label: 'Try Demo Avatar',
+            onPressed: () {
+              if (!ref.read(demoJoystickModeProvider)) {
+                _toggleDemoJoystick();
+              }
+            },
           ),
         ),
       );
@@ -155,8 +170,57 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     ref.read(demoJoystickModeProvider.notifier).setEnabled(false);
     ref.read(userLocationProvider.notifier).update(initial);
     ref.read(liveTrackingEnabledProvider.notifier).setEnabled(true);
-    _mapController.move(LatLng(initial.latitude!, initial.longitude!), 11.5);
+    final is3d = ref.read(is3dModeProvider) && !ref.read(lowPowerModeProvider);
+    _mapController.move(
+      LatLng(initial.latitude!, initial.longitude!),
+      is3d ? 15.2 : 12.8,
+    );
     await _startLiveTrackingStreams();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Live player marker enabled!'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  void _toggle3dOverworld() {
+    final lowPower = ref.read(lowPowerModeProvider);
+    if (lowPower) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Turn off Low-Power Mode in Profile to enable 3D Overworld.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final notifier = ref.read(is3dModeProvider.notifier);
+    notifier.toggle();
+    final next3d = ref.read(is3dModeProvider);
+    if (next3d) {
+      // Focus tightly onto the active avatar (or Taj Mahal showcase) like an overworld game.
+      final userLoc = ref.read(userLocationProvider);
+      final demoOn = ref.read(demoJoystickModeProvider);
+      final liveOn = ref.read(liveTrackingEnabledProvider);
+      LatLng target;
+      if (demoOn) {
+        target = ref.read(demoAvatarPositionProvider);
+      } else if (liveOn && userLoc != null && userLoc.hasCoordinates) {
+        target = LatLng(userLoc.latitude!, userLoc.longitude!);
+      } else {
+        // Automatically show the Demo Avatar so 3D Overworld immediately has a standing hero!
+        ref.read(demoJoystickModeProvider.notifier).setEnabled(true);
+        target = ref.read(demoAvatarPositionProvider);
+      }
+      _mapController.move(target, 14.8);
+    } else {
+      _mapController.move(_mapController.camera.center, _indiaZoom + 0.5);
+    }
   }
 
   void _toggleDemoJoystick() {
@@ -169,7 +233,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
         ref.read(liveTrackingEnabledProvider.notifier).setEnabled(false);
       }
       final demoPos = ref.read(demoAvatarPositionProvider);
-      _mapController.move(demoPos, 10.5);
+      final is3d =
+          ref.read(is3dModeProvider) && !ref.read(lowPowerModeProvider);
+      _mapController.move(demoPos, is3d ? 14.8 : 13.5);
     }
   }
 
@@ -390,8 +456,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                       searchController: _searchController,
                       hasActiveFilters: filter.hasActiveFilters,
                       isSignedIn: isSignedIn,
+                      isDark: isDark,
                       totalPoints: totalPoints,
                       onAccountTap: _handleAccountAction,
+                      onToggleTheme: () =>
+                          ref.read(themeModeProvider.notifier).toggle(),
                       onModeChanged: (mode) => ref
                           .read(exploreViewModeProvider.notifier)
                           .setMode(mode),
@@ -539,13 +608,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _MapRailButton(
-                      tooltip: liveTracking
+                      tooltip: _locatingPlayer
+                          ? 'Getting your location…'
+                          : liveTracking
                           ? 'Stop live GPS tracking'
                           : 'Enable live GPS player marker',
                       icon: liveTracking
                           ? Icons.gps_fixed_rounded
                           : Icons.gps_not_fixed_rounded,
                       active: liveTracking,
+                      loading: _locatingPlayer,
                       onTap: _toggleLiveTracking,
                     ),
                     const SizedBox(height: 8),
@@ -563,22 +635,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                           ? '3D paused in Low-Power Mode'
                           : is3d
                           ? 'Switch to 2D Map'
-                          : 'Enable 3D Avatar Mode',
+                          : 'Enable 3D Overworld Mode',
                       icon: is3d
                           ? Icons.view_in_ar_rounded
                           : Icons.layers_rounded,
                       active: is3d,
-                      onTap: lowPower
-                          ? () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Turn off Low-Power Mode in Profile to enable 3D view.',
-                                  ),
-                                ),
-                              );
-                            }
-                          : () => ref.read(is3dModeProvider.notifier).toggle(),
+                      onTap: _toggle3dOverworld,
                     ),
                     const SizedBox(height: 8),
                     _MapRailButton(
@@ -692,204 +754,339 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     required LatLng demoPos,
     required UserAppearance? appearance,
   }) {
-    final mapWidget = FlutterMap(
-      mapController: _mapController,
-      options: MapOptions(
-        initialCenter: _indiaCenter,
-        initialZoom: _indiaZoom,
-        minZoom: 3.8,
-        maxZoom: 18,
-        backgroundColor: isDark
-            ? const Color(0xFF132236)
-            : const Color(0xFFE7DBC5),
-        onPositionChanged: (camera, _) {
-          if ((camera.zoom - _currentZoom).abs() > 0.25) {
-            setState(() => _currentZoom = camera.zoom);
-          }
-        },
-        onTap: (_, _) =>
-            ref.read(selectedPlaceIdProvider.notifier).select(null),
-      ),
-      children: [
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'space.serverpod.kall_setu',
-          // Disable color matrix tinting in Low-Power Mode to reduce GPU cost.
-          tileBuilder: lowPower
-              ? null
-              : (context, tileWidget, tile) {
-                  return ColorFiltered(
-                    colorFilter: isDark
-                        ? const ColorFilter.matrix([
-                            0.82,
-                            0.08,
-                            0.0,
-                            0,
-                            8,
-                            0.04,
-                            0.78,
-                            0.04,
-                            0,
-                            2,
-                            0.0,
-                            0.04,
-                            0.70,
-                            0,
-                            12,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                          ])
-                        : const ColorFilter.matrix([
-                            1.02,
-                            0.02,
-                            0.0,
-                            0,
-                            6,
-                            0.0,
-                            0.98,
-                            0.0,
-                            0,
-                            2,
-                            0.0,
-                            0.0,
-                            0.88,
-                            0,
-                            -4,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                          ]),
-                    child: tileWidget,
+    final targetTilt = is3d ? 0.88 : 0.0;
+    final activePlayerPos = demoMode
+        ? demoPos
+        : (liveTracking && userLoc != null && userLoc.hasCoordinates)
+        ? LatLng(userLoc.latitude!, userLoc.longitude!)
+        : null;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: targetTilt),
+      duration: lowPower ? Duration.zero : const Duration(milliseconds: 460),
+      curve: Curves.easeOutCubic,
+      builder: (context, tilt, _) {
+        final inPerspective = tilt > 0.05;
+        final mapWidget = FlutterMap(
+          mapController: _mapController,
+          options: MapOptions(
+            initialCenter: _indiaCenter,
+            initialZoom: _indiaZoom,
+            minZoom: 3.8,
+            maxZoom: 18,
+            backgroundColor: isDark
+                ? const Color(0xFF132236)
+                : const Color(0xFFE7DBC5),
+            onPositionChanged: (camera, _) {
+              if ((camera.zoom - _currentZoom).abs() > 0.25) {
+                setState(() => _currentZoom = camera.zoom);
+              }
+            },
+            onTap: (_, _) =>
+                ref.read(selectedPlaceIdProvider.notifier).select(null),
+          ),
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'space.serverpod.kall_setu',
+              tileBuilder: lowPower
+                  ? null
+                  : (context, tileWidget, tile) {
+                      return ColorFiltered(
+                        colorFilter: isDark
+                            ? const ColorFilter.matrix([
+                                0.78,
+                                0.06,
+                                0.0,
+                                0,
+                                10,
+                                0.04,
+                                0.76,
+                                0.06,
+                                0,
+                                8,
+                                0.0,
+                                0.08,
+                                0.82,
+                                0,
+                                20,
+                                0,
+                                0,
+                                0,
+                                1,
+                                0,
+                              ])
+                            : const ColorFilter.matrix([
+                                1.02,
+                                0.02,
+                                0.0,
+                                0,
+                                6,
+                                0.0,
+                                0.98,
+                                0.0,
+                                0,
+                                2,
+                                0.0,
+                                0.0,
+                                0.88,
+                                0,
+                                -4,
+                                0,
+                                0,
+                                0,
+                                1,
+                                0,
+                              ]),
+                        child: tileWidget,
+                      );
+                    },
+              errorTileCallback: (_, _, _) {},
+            ),
+            // Ground-level discovery radius rings around landmarks & player
+            CircleLayer(
+              circles: [
+                for (final place in places)
+                  CircleMarker(
+                    point: LatLng(place.latitude, place.longitude),
+                    radius: place.discoveryRadiusMeters,
+                    useRadiusInMeter: true,
+                    color:
+                        _resolveState(
+                              place.id,
+                              discoveredIds,
+                              browsedIds,
+                            ) ==
+                            LandmarkState.discovered
+                        ? KaalSetuColors.discoveredEmerald.withValues(
+                            alpha: 0.16,
+                          )
+                        : KaalSetuColors.gold.withValues(alpha: 0.14),
+                    borderColor:
+                        _resolveState(
+                              place.id,
+                              discoveredIds,
+                              browsedIds,
+                            ) ==
+                            LandmarkState.discovered
+                        ? KaalSetuColors.discoveredEmerald.withValues(
+                            alpha: 0.65,
+                          )
+                        : KaalSetuColors.gold.withValues(alpha: 0.55),
+                    borderStrokeWidth: 1.6,
+                  ),
+                if (activePlayerPos != null)
+                  CircleMarker(
+                    point: activePlayerPos,
+                    radius: 140,
+                    useRadiusInMeter: true,
+                    color:
+                        (demoMode
+                                ? const Color(0xFF4FB3E8)
+                                : markerKeyColor(
+                                    appearance?.markerKey ?? 'beacon',
+                                  ))
+                            .withValues(alpha: 0.12),
+                    borderColor:
+                        (demoMode
+                                ? const Color(0xFF4FB3E8)
+                                : markerKeyColor(
+                                    appearance?.markerKey ?? 'beacon',
+                                  ))
+                            .withValues(alpha: 0.55),
+                    borderStrokeWidth: 1.5,
+                  ),
+              ],
+            ),
+            MarkerLayer(
+              markers: [
+                ...places.map((place) {
+                  final isSelected = selectedId == place.id;
+                  final showExpanded = isSelected || _currentZoom >= 6.4;
+                  final state = _resolveState(
+                    place.id,
+                    discoveredIds,
+                    browsedIds,
                   );
-                },
-          errorTileCallback: (_, _, _) {
-            // Gracefully keep styled background; users can switch to List.
-          },
-        ),
-        MarkerLayer(
-          markers: [
-            ...places.map((place) {
-              final isSelected = selectedId == place.id;
-              final showExpanded = isSelected || _currentZoom >= 6.4;
-              final state = _resolveState(
-                place.id,
-                discoveredIds,
-                browsedIds,
-              );
 
-              return Marker(
-                point: LatLng(place.latitude, place.longitude),
-                width: showExpanded ? 140 : 54,
-                height: showExpanded ? 82 : 52,
-                alignment: Alignment.center,
-                child: LandmarkPin(
-                  title: place.title,
-                  category: place.category,
-                  state: state,
-                  isSelected: showExpanded,
-                  onTap: () => _openLandmark(place, moveMap: true),
-                ),
-              );
-            }),
-            if (demoMode)
-              Marker(
-                point: demoPos,
-                width: 72,
-                height: 76,
-                alignment: Alignment.center,
-                child: LivePlayerMarker(
-                  avatarKey: appearance?.avatarKey ?? 'compass',
-                  frameKey: appearance?.frameKey ?? 'brass',
-                  markerKey: appearance?.markerKey ?? 'beacon',
-                  isDemo: true,
-                  is3d: is3d,
-                  lowPower: lowPower,
-                ),
-              )
-            else if (liveTracking && userLoc != null && userLoc.hasCoordinates)
-              Marker(
-                point: LatLng(userLoc.latitude!, userLoc.longitude!),
-                width: 72,
-                height: 76,
-                alignment: Alignment.center,
-                child: LivePlayerMarker(
-                  avatarKey: appearance?.avatarKey ?? 'compass',
-                  frameKey: appearance?.frameKey ?? 'brass',
-                  markerKey: appearance?.markerKey ?? 'beacon',
-                  isDemo: false,
-                  is3d: is3d,
-                  lowPower: lowPower,
-                ),
-              ),
+                  if (inPerspective) {
+                    return Marker(
+                      point: LatLng(place.latitude, place.longitude),
+                      width: 140,
+                      height: 120,
+                      alignment: Alignment.center,
+                      child: OverworldLandmarkBeacon(
+                        title: place.title,
+                        category: place.category,
+                        state: state,
+                        isSelected: isSelected,
+                        lowPower: lowPower,
+                        tiltAngle: tilt,
+                        onTap: () => _openLandmark(place, moveMap: true),
+                      ),
+                    );
+                  }
+
+                  return Marker(
+                    point: LatLng(place.latitude, place.longitude),
+                    width: showExpanded ? 140 : 54,
+                    height: showExpanded ? 82 : 52,
+                    alignment: Alignment.center,
+                    child: LandmarkPin(
+                      title: place.title,
+                      category: place.category,
+                      state: state,
+                      isSelected: showExpanded,
+                      onTap: () => _openLandmark(place, moveMap: true),
+                    ),
+                  );
+                }),
+                if (activePlayerPos != null)
+                  Marker(
+                    point: activePlayerPos,
+                    width: inPerspective ? 136 : 96,
+                    height: inPerspective ? 140 : 96,
+                    alignment: Alignment.center,
+                    child: OverworldPlayer3d(
+                      avatarKey: appearance?.avatarKey ?? 'compass',
+                      frameKey: appearance?.frameKey ?? 'brass',
+                      markerKey: appearance?.markerKey ?? 'beacon',
+                      isDemo: demoMode,
+                      is3d: inPerspective,
+                      lowPower: lowPower,
+                      tiltAngle: tilt,
+                    ),
+                  ),
+              ],
+            ),
           ],
-        ),
-      ],
-    );
+        );
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Transform(
-          alignment: Alignment.center,
-          transform: is3d
-              ? (Matrix4.identity()
-                  ..setEntry(3, 2, 0.0011)
-                  ..rotateX(-0.48))
-              : Matrix4.identity(),
-          child: mapWidget,
-        ),
-        IndiaFocusOverlay(isDark: isDark, enabled: !lowPower),
-        Positioned(
-          left: 14,
-          bottom: 66,
-          child: SafeArea(
-            top: false,
-            child: InkWell(
-              onTap: () => openVerifiedSourceUrl(
-                'https://www.openstreetmap.org/copyright',
-              ),
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: KaalSetuColors.midnight.withValues(alpha: 0.72),
-                  borderRadius: BorderRadius.circular(8),
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            // Base sky gradient visible behind horizon in 3D Overworld mode
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: isDark
+                      ? const [
+                          Color(0xFF060E1B),
+                          Color(0xFF142A48),
+                          Color(0xFF2B2230),
+                        ]
+                      : const [
+                          Color(0xFF7FAFD6),
+                          Color(0xFFD9C7A6),
+                          Color(0xFFE7DBC5),
+                        ],
                 ),
-                child: const Text(
-                  '© OpenStreetMap',
-                  style: TextStyle(
-                    color: KaalSetuColors.inkLightMuted,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
+              ),
+            ),
+            // Oversized tilted ground plane so corners never clip in 3D view
+            OverflowBox(
+              maxWidth:
+                  MediaQuery.sizeOf(context).width *
+                  (inPerspective ? 1.85 : 1.0),
+              maxHeight:
+                  MediaQuery.sizeOf(context).height *
+                  (inPerspective ? 1.7 : 1.0),
+              child: Transform(
+                alignment: const Alignment(0, 0.25),
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, inPerspective ? 0.0014 : 0.0)
+                  ..rotateX(-tilt),
+                child: mapWidget,
+              ),
+            ),
+            // Atmospheric horizon mist blending sky into the 3D overworld
+            if (inPerspective)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: MediaQuery.sizeOf(context).height * 0.42,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: isDark
+                            ? [
+                                const Color(0xFF060E1B),
+                                const Color(0xCC162C4A),
+                                const Color(0x44162C4A),
+                                Colors.transparent,
+                              ]
+                            : [
+                                const Color(0xFF7FAFD6),
+                                const Color(0xBBDEC9A4),
+                                const Color(0x33DEC9A4),
+                                Colors.transparent,
+                              ],
+                        stops: const [0.0, 0.34, 0.68, 1.0],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            IndiaFocusOverlay(
+              isDark: isDark,
+              enabled: !lowPower && !inPerspective,
+            ),
+            Positioned(
+              left: 14,
+              bottom: 66,
+              child: SafeArea(
+                top: false,
+                child: InkWell(
+                  onTap: () => openVerifiedSourceUrl(
+                    'https://www.openstreetmap.org/copyright',
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: KaalSetuColors.midnight.withValues(alpha: 0.72),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      '© OpenStreetMap',
+                      style: TextStyle(
+                        color: KaalSetuColors.inkLightMuted,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ),
-        if (places.isEmpty)
-          Positioned.fill(
-            child: IgnorePointer(
-              ignoring: false,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 160),
-                child: KaalSetuEmptyView(
-                  title: 'No matching landmarks',
-                  description:
-                      'Try clearing your search or region/category filters to '
-                      'explore all Indian heritage sites.',
-                  actionLabel: filter.hasActiveFilters ? 'Clear Filters' : null,
-                  onAction: filter.hasActiveFilters ? _clearFilters : null,
+            if (places.isEmpty)
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 160),
+                  child: KaalSetuEmptyView(
+                    title: 'No matching landmarks',
+                    description:
+                        'Try clearing your search or region/category filters to '
+                        'explore all Indian heritage sites.',
+                    actionLabel: filter.hasActiveFilters
+                        ? 'Clear Filters'
+                        : null,
+                    onAction: filter.hasActiveFilters ? _clearFilters : null,
+                  ),
                 ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
     );
   }
 
@@ -958,8 +1155,10 @@ class _TopHudCard extends StatelessWidget {
   final TextEditingController searchController;
   final bool hasActiveFilters;
   final bool isSignedIn;
+  final bool isDark;
   final int totalPoints;
   final VoidCallback onAccountTap;
+  final VoidCallback onToggleTheme;
   final ValueChanged<ExploreViewMode> onModeChanged;
   final ValueChanged<String> onSearchChanged;
   final VoidCallback onClearSearch;
@@ -970,8 +1169,10 @@ class _TopHudCard extends StatelessWidget {
     required this.searchController,
     required this.hasActiveFilters,
     required this.isSignedIn,
+    required this.isDark,
     required this.totalPoints,
     required this.onAccountTap,
+    required this.onToggleTheme,
     required this.onModeChanged,
     required this.onSearchChanged,
     required this.onClearSearch,
@@ -980,17 +1181,27 @@ class _TopHudCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final surface = isDark
+        ? KaalSetuColors.midnight.withValues(alpha: 0.92)
+        : KaalSetuColors.parchmentCard.withValues(alpha: 0.95);
+    final titleColor = isDark
+        ? KaalSetuColors.goldLight
+        : KaalSetuColors.midnight;
+    final iconColor = isDark
+        ? KaalSetuColors.parchment
+        : KaalSetuColors.inkDark;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
       decoration: BoxDecoration(
-        color: KaalSetuColors.midnight.withValues(alpha: 0.92),
+        color: surface,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: KaalSetuColors.gold.withValues(alpha: 0.28),
+          color: KaalSetuColors.gold.withValues(alpha: isDark ? 0.28 : 0.45),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.32),
+            color: Colors.black.withValues(alpha: isDark ? 0.32 : 0.14),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -1000,9 +1211,9 @@ class _TopHudCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.temple_hindu_rounded,
-                color: KaalSetuColors.goldLight,
+                color: titleColor,
                 size: 22,
               ),
               const SizedBox(width: 8),
@@ -1010,10 +1221,22 @@ class _TopHudCard extends StatelessWidget {
                 child: Text(
                   'KAALSETU',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: KaalSetuColors.goldLight,
+                    color: titleColor,
                     fontSize: 18,
                     letterSpacing: 1.6,
                   ),
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: isDark
+                    ? 'Switch to Light Mode'
+                    : 'Switch to Dark Mode',
+                onPressed: onToggleTheme,
+                icon: Icon(
+                  isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                  color: titleColor,
+                  size: 20,
                 ),
               ),
               IconButton(
@@ -1027,8 +1250,8 @@ class _TopHudCard extends StatelessWidget {
                       ? Icons.verified_user_rounded
                       : Icons.person_outline_rounded,
                   color: isSignedIn
-                      ? const Color(0xFF7BE0BF)
-                      : KaalSetuColors.goldLight,
+                      ? KaalSetuColors.discoveredEmerald
+                      : titleColor,
                   size: 20,
                 ),
               ),
@@ -1036,9 +1259,9 @@ class _TopHudCard extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Refresh landmarks',
                 onPressed: onRefresh,
-                icon: const Icon(
+                icon: Icon(
                   Icons.refresh_rounded,
-                  color: KaalSetuColors.parchment,
+                  color: iconColor,
                   size: 20,
                 ),
               ),
@@ -1442,12 +1665,14 @@ class _MapRailButton extends StatelessWidget {
   final String tooltip;
   final IconData icon;
   final bool active;
+  final bool loading;
   final VoidCallback onTap;
 
   const _MapRailButton({
     required this.tooltip,
     required this.icon,
     required this.active,
+    this.loading = false,
     required this.onTap,
   });
 
@@ -1474,12 +1699,23 @@ class _MapRailButton extends StatelessWidget {
           child: SizedBox(
             width: 46,
             height: 46,
-            child: Icon(
-              icon,
-              size: 21,
-              color: active
-                  ? KaalSetuColors.midnight
-                  : KaalSetuColors.goldLight,
+            child: Center(
+              child: loading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: KaalSetuColors.goldLight,
+                      ),
+                    )
+                  : Icon(
+                      icon,
+                      size: 21,
+                      color: active
+                          ? KaalSetuColors.midnight
+                          : KaalSetuColors.goldLight,
+                    ),
             ),
           ),
         ),

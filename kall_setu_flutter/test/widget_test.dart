@@ -21,6 +21,7 @@ import 'package:kall_setu/providers/discovery_providers.dart';
 import 'package:kall_setu/providers/heritage_providers.dart';
 import 'package:kall_setu/providers/shop_leaderboard_providers.dart';
 import 'package:kall_setu/widgets/demo_joystick.dart';
+import 'package:kall_setu/widgets/standing_3d_marker.dart';
 import 'package:kall_setu_client/kall_setu_client.dart';
 
 class _FakeSignedOutAuthNotifier extends AuthStateNotifier {
@@ -534,4 +535,43 @@ void main() {
     expect(find.text('Surya Traveler'), findsOneWidget);
     expect(find.text('Available: 170 pts  (Spent: 80)'), findsOneWidget);
   });
+
+  testWidgets(
+    'OverworldPlayer3d and OverworldLandmarkBeacon render in 3D mode',
+    (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: KaalSetuTheme.buildTheme(),
+          home: Scaffold(
+            body: Stack(
+              children: [
+                const OverworldPlayer3d(
+                  avatarKey: 'surya',
+                  frameKey: 'gilded',
+                  markerKey: 'beacon',
+                  isDemo: true,
+                  is3d: true,
+                  lowPower: true,
+                ),
+                OverworldLandmarkBeacon(
+                  title: 'Taj Mahal',
+                  category: 'Tomb & Garden',
+                  state: LandmarkState.locked,
+                  isSelected: true,
+                  lowPower: true,
+                  onTap: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('DEMO'), findsOneWidget);
+      expect(find.text('Taj Mahal'), findsOneWidget);
+    },
+  );
 }
